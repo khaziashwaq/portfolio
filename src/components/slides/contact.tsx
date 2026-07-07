@@ -9,6 +9,7 @@ const ease = [0.25, 0.1, 0.25, 1] as const;
 const links = [
   { label: "LinkedIn", href: "https://www.linkedin.com/in/ashwaq-khazi/" },
   { label: "GitHub", href: "https://github.com/khaziashwaq" },
+  { label: "X", href: "https://x.com/khazi_ashwaq" },
   { label: "Email", href: "mailto:ashwaqkhazi1729@gmail.com" },
 ];
 
