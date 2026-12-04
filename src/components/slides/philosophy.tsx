@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { ArrowRight, Pause, Play, StepForward } from "lucide-react";
 import Image from "next/image";
 import { Slide } from "@/components/carousel";
 
@@ -10,22 +11,22 @@ const ease = [0.25, 0.1, 0.25, 1] as const;
 const pillars = [
   {
     number: "01",
-    title: "PRAGMATISM",
+    title: "Pragmatism",
     text: "I believe in pragmatic engineering: do it right, but also do it before the coffee gets cold.",
   },
   {
     number: "02",
-    title: "DISTILLATION",
+    title: "Distillation",
     text: "I believe engineering is about removing unnecessary complexity to reveal the core of a problem and its solution.",
   },
   {
     number: "03",
-    title: "END USER CENTRICITY",
+    title: "End user centricity",
     text: "I care about reducing friction for users because frustration shouldn't be part of UX.",
   },
   {
     number: "04",
-    title: "INTELLECTUAL HUMILITY",
+    title: "Intellectual humility",
     text: "I enjoy learning from people smarter than me and thankfully, the tech industry makes that very easy.",
   },
 ];
@@ -38,7 +39,6 @@ const nietzscheQuotes = [
   "The individual has always had to struggle to keep from being overwhelmed by the tribe.",
   "There are no facts, only interpretations.",
   "To live is to suffer, to survive is to find some meaning in the suffering.",
-  "One must still have chaos in oneself to be able to give birth to a dancing star.",
   "The snake which cannot cast its skin has to die.",
   "In heaven, all the interesting people are missing.",
   "Whoever fights monsters should see to it that in the process he does not become a monster.",
@@ -48,217 +48,217 @@ const nietzscheQuotes = [
   "Man is something that shall be overcome.",
 ];
 
+const iconButton =
+  "flex h-8 w-8 items-center justify-center rounded-md text-subtle transition-colors duration-200 hover:bg-white/6 hover:text-foreground";
+
 function QuoteRotator() {
+  const prefersReducedMotion = useReducedMotion();
   const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+
+  const autoplay = !prefersReducedMotion && !paused && !hovered;
 
   const next = useCallback(() => {
     setIndex((i) => (i + 1) % nietzscheQuotes.length);
   }, []);
 
   useEffect(() => {
+    if (!autoplay) return;
     const timer = setInterval(next, 8000);
     return () => clearInterval(timer);
-  }, [next]);
+  }, [autoplay, next]);
 
   return (
-    <motion.div
-      className="m-6 flex items-center cursor-pointer select-none"
-      onClick={next}
+    <motion.figure
+      className="mt-8 flex max-w-xl items-start gap-4 border-l-2 border-accent-strong/60 pl-4"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={() => setHovered(true)}
+      onBlur={() => setHovered(false)}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ delay: 0.7, duration: 0.5, ease }}
+      transition={{ delay: 0.5, duration: 0.5, ease }}
     >
-      <div className="relative min-h-[24px] flex-1 min-w-0 overflow-hidden">
-        <AnimatePresence mode="wait">
-          <motion.div
+      <div className="relative min-h-[4.5rem] flex-1">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.blockquote
             key={index}
-            className="text-md italic text-muted-foreground/40 leading-relaxed"
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.35, ease }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.3, ease }}
           >
-            <p>&ldquo;{nietzscheQuotes[index]}&rdquo;</p>
-            <p className="mt-1 text-md not-italic font-mono text-muted-foreground/25">
-              — Friedrich Nietzsche
+            <p className="font-display text-base italic leading-relaxed text-muted-foreground sm:text-lg">
+              &ldquo;{nietzscheQuotes[index]}&rdquo;
             </p>
-          </motion.div>
+          </motion.blockquote>
         </AnimatePresence>
+        <figcaption className="mt-1.5 font-mono text-label uppercase tracking-[0.18em] text-subtle">
+          Friedrich Nietzsche
+        </figcaption>
       </div>
-    </motion.div>
+      <div className="flex shrink-0 gap-1">
+        {!prefersReducedMotion && (
+          <button
+            type="button"
+            className={iconButton}
+            onClick={() => setPaused((p) => !p)}
+            aria-label={paused ? "Resume quote rotation" : "Pause quote rotation"}
+            aria-pressed={paused}
+          >
+            {paused ? (
+              <Play className="h-3.5 w-3.5" aria-hidden="true" />
+            ) : (
+              <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
+          </button>
+        )}
+        <button
+          type="button"
+          className={iconButton}
+          onClick={next}
+          aria-label="Next quote"
+        >
+          <StepForward className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+      </div>
+    </motion.figure>
+  );
+}
+
+function Portrait({ className }: { className?: string }) {
+  return (
+    <figure className={className}>
+      <div className="relative aspect-square w-full overflow-hidden rounded-md border border-border-strong bg-[#ececec]">
+        <Image
+          src="/me.svg"
+          alt="Illustrated portrait of Ashwaq Khazi"
+          fill
+          className="object-cover"
+          sizes="(min-width: 1024px) 360px, 112px"
+          priority
+        />
+      </div>
+      {/* Registration marks */}
+      <span
+        className="pointer-events-none absolute -left-2 -top-2 h-4 w-4 border-l border-t border-accent-color/70"
+        aria-hidden="true"
+      />
+      <span
+        className="pointer-events-none absolute -bottom-2 -right-2 h-4 w-4 border-b border-r border-accent-color/70"
+        aria-hidden="true"
+      />
+    </figure>
   );
 }
 
 export function PhilosophySlide() {
   return (
     <Slide id="philosophy">
-      <div className="relative flex min-h-full w-full items-center justify-center px-4 sm:px-16 lg:px-24 py-0">
-        {/* Subtle grid background */}
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.02]"
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)",
-            backgroundSize: "60px 60px",
-          }}
-          aria-hidden="true"
-        />
+      <div className="grid-bg pointer-events-none absolute inset-0" aria-hidden="true" />
 
-        <div className="relative w-full max-w-5xl flex flex-col items-center text-center">
-          {/* Header — centered */}
+      <div className="relative mx-auto flex min-h-full w-full max-w-6xl flex-col justify-center px-6 pt-12 sm:px-12 sm:pt-16 lg:px-16">
+        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+          {/* Intro */}
           <motion.div
-            initial={{ opacity: 0, y: -12 }}
+            className="lg:col-span-7"
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease }}
+            transition={{ duration: 0.55, ease }}
           >
-            <p className="text-sm font-mono uppercase tracking-[0.25em] text-muted-foreground/50">
-              01 — Philosophy
+            <div className="flex items-center gap-4">
+              <Portrait className="relative w-20 shrink-0 lg:hidden" />
+              <p className="flex items-center gap-3 font-mono text-label uppercase tracking-[0.22em] text-subtle">
+                <span className="text-accent-color">01</span>
+                <span className="h-px w-8 bg-border-strong" aria-hidden="true" />
+                Philosophy
+              </p>
+            </div>
+
+            <p className="mt-6 font-display text-[clamp(3rem,9vw,6.5rem)] font-semibold leading-[0.92] tracking-[-0.045em]">
+              Ashwaq
+              <br />
+              <span className="text-muted-foreground">Khazi</span>
+              <span className="text-accent-color">.</span>
             </p>
-            <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
-              Ashwaq Khazi
-            </h1>
-            <p className="mt-5 mx-auto max-w-2xl text-sm sm:text-base lg:text-lg leading-relaxed text-muted-foreground px-2">
+
+            <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 font-mono text-label text-muted-foreground">
+              <span className="relative flex h-2 w-2" aria-hidden="true">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent-strong opacity-60" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-accent-strong" />
+              </span>
+              Software Engineer · Inspera
+            </p>
+
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
               I build software at Inspera. Previously, I worked on APIs powering
               operations at HSBC. I enjoy solving messy problems, designing
-              systems, and using software to make things simpler and faster.
+              systems, and using software to make things{" "}
+              <span className="text-foreground">simpler and faster</span>.
             </p>
+
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <a
+                href="#challenges"
+                className="group inline-flex h-11 items-center gap-2 rounded-md bg-foreground px-5 text-sm font-semibold text-background transition-colors duration-200 hover:bg-white/85"
+              >
+                See Dogear, my latest build
+                <ArrowRight
+                  className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </a>
+              <a
+                href="#contact"
+                className="inline-flex h-11 items-center rounded-md border border-border-strong px-5 text-sm font-semibold text-foreground transition-colors duration-200 hover:bg-white/5"
+              >
+                Get in touch
+              </a>
+            </div>
+
             <QuoteRotator />
           </motion.div>
 
-          {/* Card collage */}
+          {/* Portrait */}
           <motion.div
-            className="relative mt-6 md:mt-10 origin-top scale-[0.5] sm:scale-[0.65] md:scale-100 mb-[-210px] sm:mb-[-147px] md:mb-0"
-            style={{ width: 660, height: 420 }}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5, delay: 0.2, ease }}
+            className="hidden lg:col-span-5 lg:block"
+            initial={{ opacity: 0, scale: 0.97 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.6, delay: 0.15, ease }}
           >
-            {/* Left cards */}
-            <motion.div
-              className="absolute overflow-hidden rounded-xl border border-white/[0.06] bg-card/80 p-5 backdrop-blur-sm shadow-md shadow-black/15 flex flex-col gap-3"
-              style={{ top: 0, left: 0, width: 210, height: 190 }}
-              initial={{ opacity: 0, scale: 0.85, rotate: 0 }}
-              animate={{ opacity: 1, scale: 1, rotate: -12 }}
-              whileHover={{
-                scale: 1.06,
-                rotate: -10,
-                zIndex: 10,
-                transition: { duration: 0.25 },
-              }}
-              whileTap={{ scale: 1.08, rotate: -10, zIndex: 10 }}
-              transition={{ duration: 0.4, delay: 0.3, ease }}
-            >
-              <span className="text-sm font-mono text-accent-color/60">01</span>
-              <div>
-                <p className="pillar-title text-sm font-semibold tracking-wider uppercase">
-                  {pillars[0].title}
-                </p>
-                <p className="pillar-text mt-1.5 text-xs leading-snug text-muted-foreground/70">
-                  {pillars[0].text}
-                </p>
-              </div>
-            </motion.div>
-
-            <motion.div
-              className="absolute overflow-hidden rounded-xl border border-white/[0.06] bg-card/80 p-5 backdrop-blur-sm shadow-md shadow-black/15 flex flex-col gap-3"
-              style={{ top: 210, left: -10, width: 215, height: 195 }}
-              initial={{ opacity: 0, scale: 0.85, rotate: 0 }}
-              animate={{ opacity: 1, scale: 1, rotate: 1.5 }}
-              whileHover={{
-                scale: 1.06,
-                rotate: 0,
-                zIndex: 10,
-                transition: { duration: 0.25 },
-              }}
-              whileTap={{ scale: 1.08, rotate: 0, zIndex: 10 }}
-              transition={{ duration: 0.4, delay: 0.38, ease }}
-            >
-              <span className="text-sm font-mono text-accent-color/60">02</span>
-              <div>
-                <p className="pillar-title text-sm font-semibold tracking-wider uppercase">
-                  {pillars[1].title}
-                </p>
-                <p className="pillar-text mt-1.5 text-xs leading-snug text-muted-foreground/70">
-                  {pillars[1].text}
-                </p>
-              </div>
-            </motion.div>
-
-            {/* Right cards (behind photo) */}
-            <motion.div
-              className="absolute overflow-hidden rounded-xl border border-white/[0.06] bg-card/80 p-5 backdrop-blur-sm shadow-md shadow-black/15 flex flex-col gap-3"
-              style={{ top: 0, left: 440, width: 210, height: 190 }}
-              initial={{ opacity: 0, scale: 0.85, rotate: 0 }}
-              animate={{ opacity: 1, scale: 1, rotate: 4 }}
-              whileHover={{
-                scale: 1.06,
-                rotate: 0,
-                zIndex: 10,
-                transition: { duration: 0.25 },
-              }}
-              whileTap={{ scale: 1.08, rotate: 2, zIndex: 10 }}
-              transition={{ duration: 0.4, delay: 0.46, ease }}
-            >
-              <span className="text-sm font-mono text-accent-color/60">03</span>
-              <div>
-                <p className="pillar-title text-sm font-semibold tracking-wider uppercase">
-                  {pillars[2].title}
-                </p>
-                <p className="pillar-text mt-1.5 text-xs leading-snug text-muted-foreground/70">
-                  {pillars[2].text}
-                </p>
-              </div>
-            </motion.div>
-
-            <motion.div
-              className="absolute overflow-hidden rounded-xl border border-white/[0.06] bg-card/80 p-5 backdrop-blur-sm shadow-md shadow-black/15 flex flex-col gap-3"
-              style={{ top: 210, left: 450, width: 215, height: 195 }}
-              initial={{ opacity: 0, scale: 0.85, rotate: 0 }}
-              animate={{ opacity: 1, scale: 1, rotate: -10.5 }}
-              whileHover={{
-                scale: 1.06,
-                rotate: 0,
-                zIndex: 10,
-                transition: { duration: 0.25 },
-              }}
-              whileTap={{ scale: 1.08, rotate: -8, zIndex: 10 }}
-              transition={{ duration: 0.4, delay: 0.54, ease }}
-            >
-              <span className="text-sm font-mono text-accent-color/60">04</span>
-              <div>
-                <p className="pillar-title text-sm font-semibold tracking-wider uppercase">
-                  {pillars[3].title}
-                </p>
-                <p className="pillar-text mt-1.5 text-xs leading-snug text-muted-foreground/70">
-                  {pillars[3].text}
-                </p>
-              </div>
-            </motion.div>
-
-            {/* Photo — center (in front of right cards) */}
-            <motion.div
-              className="absolute overflow-hidden"
-              style={{ top: 10, left: 180, width: 300, height: 440 }}
-              initial={{ opacity: 0, scale: 0.85, rotate: 0 }}
-              animate={{ opacity: 1, scale: 1, rotate: -0.5 }}
-              whileHover={{
-                scale: 1.04,
-                rotate: 0,
-                zIndex: 10,
-                transition: { duration: 0.25 },
-              }}
-              transition={{ duration: 0.5, delay: 0.25, ease }}
-            >
-              <Image
-                src="/me.svg"
-                alt="Ashwaq Khazi"
-                fill
-                className="object-cover"
-                priority
-              />
-            </motion.div>
+            <Portrait className="relative ml-auto max-w-[360px]" />
+            <p className="mt-4 ml-auto max-w-[360px] font-mono text-label uppercase tracking-[0.18em] text-subtle">
+              Fig. 01 — The engineer, mid-ascent
+            </p>
           </motion.div>
         </div>
+
+        {/* Pillars */}
+        <h2 className="sr-only">Engineering principles</h2>
+        <ol className="mt-12 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:mt-14 lg:grid-cols-4">
+          {pillars.map((p, i) => (
+            <motion.li
+              key={p.number}
+              className="group relative border-t border-border-strong pt-4"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.3 + i * 0.07, ease }}
+            >
+              <span
+                className="absolute -top-px left-0 h-px w-full origin-left scale-x-0 bg-accent-strong transition-transform duration-300 group-hover:scale-x-100"
+                aria-hidden="true"
+              />
+              <p className="font-mono text-label text-accent-color">{p.number}</p>
+              <h3 className="mt-2 text-lg font-semibold tracking-tight">
+                {p.title}
+              </h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                {p.text}
+              </p>
+            </motion.li>
+          ))}
+        </ol>
       </div>
     </Slide>
   );

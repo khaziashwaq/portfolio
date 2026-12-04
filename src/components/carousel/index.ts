@@ -1,2 +1,7 @@
-export { Carousel, Slide } from "./carousel";
-export { useCarousel, SECTIONS, type SectionId } from "./use-carousel";
+export { Carousel, Slide, SlideHeader } from "./carousel";
+export {
+  useCarousel,
+  SECTIONS,
+  SECTION_LABELS,
+  type SectionId,
+} from "./use-carousel";

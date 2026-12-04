@@ -1,13 +1,17 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Slide } from "@/components/carousel";
+import { ArrowUp } from "lucide-react";
+import { Slide, SlideHeader } from "@/components/carousel";
+import { cn } from "@/lib/utils";
 
 const ease = [0.25, 0.1, 0.25, 1] as const;
 
 interface Checkpoint {
   altitude: string;
+  metres: number;
   company: string;
+  companyNote?: string;
   role: string;
   period: string;
   achievements: string[];
@@ -19,6 +23,7 @@ interface Checkpoint {
 const checkpoints: Checkpoint[] = [
   {
     altitude: "Base",
+    metres: 0,
     company: "BitGlaze",
     role: "Frontend Developer Intern",
     period: "Jan 2023 – Apr 2023",
@@ -31,6 +36,7 @@ const checkpoints: Checkpoint[] = [
   },
   {
     altitude: "1000m",
+    metres: 1000,
     company: "HSBC",
     role: "Software Engineer",
     period: "Aug 2023 – May 2025",
@@ -43,7 +49,9 @@ const checkpoints: Checkpoint[] = [
   },
   {
     altitude: "2200m",
-    company: "Inspera (SA technologies inc.)",
+    metres: 2200,
+    company: "Inspera",
+    companyNote: "SA Technologies Inc.",
     role: "Software Engineer",
     period: "Jun 2025 – Present",
     achievements: [
@@ -56,116 +64,155 @@ const checkpoints: Checkpoint[] = [
   },
 ];
 
+const SUMMIT = 3000;
+
+/** Vertical altitude gauge — decorative summary of the timeline. */
+function AltitudeGauge() {
+  return (
+    <div className="relative mt-12 hidden h-72 lg:block" aria-hidden="true">
+      {/* Unclimbed (dashed) + climbed (solid) route */}
+      <div className="absolute left-[5px] top-0 h-full w-px border-l border-dashed border-border-strong" />
+      <motion.div
+        className="absolute bottom-0 left-[5px] w-px origin-bottom bg-accent-strong"
+        style={{ height: `${(2200 / SUMMIT) * 100}%` }}
+        initial={{ scaleY: 0 }}
+        animate={{ scaleY: 1 }}
+        transition={{ duration: 0.9, delay: 0.3, ease }}
+      />
+
+      <div className="absolute -top-1 left-6 flex items-center gap-2 font-mono text-label uppercase tracking-[0.18em] text-subtle">
+        <ArrowUp className="h-3.5 w-3.5" />
+        Next summit
+      </div>
+
+      {checkpoints.map((cp) => (
+        <div
+          key={cp.company}
+          className="absolute left-0 flex translate-y-1/2 items-center gap-4"
+          style={{ bottom: `${(cp.metres / SUMMIT) * 100}%` }}
+        >
+          <span
+            className={cn(
+              "h-[11px] w-[11px] rounded-full border-2",
+              cp.current
+                ? "border-accent-strong bg-accent-strong shadow-[0_0_0_4px_rgba(59,130,246,0.18)]"
+                : "border-accent-strong bg-background"
+            )}
+          />
+          <span className="font-mono text-label tabular-nums text-subtle">
+            {cp.altitude}
+          </span>
+          <span
+            className={cn(
+              "text-sm font-medium",
+              cp.current ? "text-foreground" : "text-muted-foreground"
+            )}
+          >
+            {cp.company}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function AscentSlide() {
+  const ordered = [...checkpoints].reverse();
+
   return (
     <Slide id="ascent">
-      <div className="flex min-h-full w-full items-start sm:items-center px-6 sm:px-16 lg:px-24 sm:py-0">
-        <div className="mx-auto w-full max-w-4xl">
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5, ease }}
-          >
-            <p className="text-xs font-mono uppercase tracking-[0.25em] text-muted-foreground/50">
-              02 — Ascent
-            </p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl lg:text-4xl">
-              Progression
-            </h2>
-            <p className="mt-2 text-base text-muted-foreground/60">
-              Every role is altitude gained.
-            </p>
-          </motion.div>
+      <div className="mx-auto flex min-h-full w-full max-w-6xl items-center px-6 pt-12 sm:px-12 sm:pt-16 lg:px-16">
+        <div className="grid w-full gap-10 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-4">
+            <SlideHeader
+              index="02"
+              eyebrow="Ascent"
+              title="Progression"
+              lede="Every role is altitude gained."
+            />
+            <AltitudeGauge />
+          </div>
 
-          {/* Next summit */}
-          <motion.div
-            className="mt-6 lg:mt-8 mb-1 flex items-center gap-3 pl-7"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.3, duration: 0.4 }}
-          >
-            <span className="text-xs font-mono font-medium uppercase tracking-wider text-accent-color/70">
-              Off to next summit
-            </span>
-          </motion.div>
-
-          {/* Timeline */}
-          <div className="space-y-0">
-            {[...checkpoints].reverse().map((cp, index) => (
-              <motion.div
+          <ol className="lg:col-span-8">
+            {ordered.map((cp, index) => (
+              <motion.li
                 key={cp.company}
-                className="relative pl-7"
+                className="grid gap-x-6 gap-y-2 border-t border-border py-6 first:border-t-border-strong sm:grid-cols-[8.5rem_1fr]"
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: 0.3 + index * 0.1, ease }}
+                transition={{ duration: 0.4, delay: 0.15 + index * 0.08, ease }}
               >
-                {/* Route line */}
-                <div
-                  className="absolute left-[5px] top-0 h-full w-px bg-border"
-                  aria-hidden="true"
-                />
-
-                {/* Checkpoint dot */}
-                <div className="absolute left-0 top-5" aria-hidden="true">
-                  <div
-                    className={`h-[11px] w-[11px] rounded-full border-2 ${
-                      cp.current
-                        ? "border-accent-color bg-accent-color/20"
-                        : "border-border bg-background"
-                    }`}
-                  />
+                <div className="flex items-baseline gap-3 sm:block">
+                  <p
+                    className={cn(
+                      "font-display text-2xl font-semibold tabular-nums tracking-tight",
+                      cp.current ? "text-accent-color" : "text-muted-foreground"
+                    )}
+                  >
+                    {cp.altitude}
+                  </p>
+                  <p className="font-mono text-label tabular-nums text-subtle sm:mt-1">
+                    {cp.period}
+                  </p>
                 </div>
 
-                <div className="rounded-lg border border-border p-4 mb-3 transition-colors duration-200 hover:bg-white/[0.01]">
-                  <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-2">
-                    <div className="flex items-baseline gap-3">
-                      <span className="text-xs font-mono text-muted-foreground/30 tabular-nums">
-                        {cp.altitude}
+                <div>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <h3 className="text-xl font-semibold tracking-tight">
+                      {cp.company}
+                      {cp.companyNote && (
+                        <span className="ml-2 text-sm font-normal text-subtle">
+                          ({cp.companyNote})
+                        </span>
+                      )}
+                    </h3>
+                    {cp.current && (
+                      <span className="rounded-full border border-accent-strong/40 bg-accent-strong/10 px-2 py-0.5 font-mono text-label uppercase tracking-wider text-accent-color">
+                        Current
                       </span>
-                      <h3 className="text-base font-semibold">{cp.company}</h3>
-                    </div>
-                    <span className="text-xs font-mono text-muted-foreground/40 tabular-nums whitespace-nowrap">
-                      {cp.period}
-                    </span>
+                    )}
                   </div>
-
-                  <p className="mt-0.5 text-md text-muted-foreground/60">
+                  <p className="mt-0.5 text-sm text-muted-foreground">
                     {cp.role}
                   </p>
 
-                  <ul className="mt-3 space-y-1">
-                    {cp.achievements.map((a, i) => (
+                  <ul className="mt-3 space-y-2">
+                    {cp.achievements.map((a) => (
                       <li
-                        key={i}
-                        className="flex gap-2 text-md text-muted-foreground"
+                        key={a}
+                        className="flex gap-3 text-[0.95rem] leading-relaxed text-foreground/85"
                       >
-                        <span className="mt-[6px] h-px w-2 shrink-0 bg-border" />
+                        <span
+                          className="mt-[0.7em] h-px w-3 shrink-0 bg-subtle"
+                          aria-hidden="true"
+                        />
                         {a}
                       </li>
                     ))}
                   </ul>
 
-                  <p className="mt-3 text-xs text-muted-foreground/40 border-t border-border pt-2">
-                    <span className="font-mono uppercase tracking-wider text-muted-foreground/25 mr-1.5">
-                      Lesson
-                    </span>
-                    {cp.lesson}
-                  </p>
-
-                  <div className="mt-2 flex flex-wrap gap-1">
-                    {cp.tech.map((t) => (
-                      <span
-                        key={t}
-                        className="rounded border border-border px-1.5 py-0.5 text-[11px] text-muted-foreground/50 font-mono"
-                      >
-                        {t}
+                  <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="text-sm text-muted-foreground">
+                      <span className="mr-2 font-mono text-label uppercase tracking-wider text-subtle">
+                        Lesson
                       </span>
-                    ))}
+                      {cp.lesson}
+                    </p>
+                    <ul className="flex flex-wrap gap-1.5" aria-label="Tech stack">
+                      {cp.tech.map((t) => (
+                        <li
+                          key={t}
+                          className="rounded border border-border bg-surface px-2 py-0.5 font-mono text-label text-muted-foreground"
+                        >
+                          {t}
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 </div>
-              </motion.div>
+              </motion.li>
             ))}
-          </div>
+          </ol>
         </div>
       </div>
     </Slide>

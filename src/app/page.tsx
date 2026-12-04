@@ -1,5 +1,6 @@
 "use client";
 
+import { MotionConfig } from "framer-motion";
 import { Carousel, useCarousel } from "@/components/carousel";
 import { Dock } from "@/components/dock";
 import {
@@ -11,18 +12,31 @@ import {
 } from "@/components/slides";
 
 export default function Home() {
-  const { activeIndex, goToSection } = useCarousel();
+  const { activeIndex, direction, goToSection, next, prev } = useCarousel();
 
   return (
-    <>
-      <Carousel activeIndex={activeIndex}>
-        <PhilosophySlide />
-        <AscentSlide />
-        <ChallengesSlide />
-        <ContactSlide />
-        <PersonalSlide />
-      </Carousel>
-      <Dock activeIndex={activeIndex} onNavigate={goToSection} />
-    </>
+    <MotionConfig reducedMotion="user">
+      <main>
+        <h1 className="sr-only">Ashwaq Khazi, software engineer</h1>
+        <Carousel
+          activeIndex={activeIndex}
+          direction={direction}
+          onNext={next}
+          onPrev={prev}
+        >
+          <PhilosophySlide />
+          <AscentSlide />
+          <ChallengesSlide />
+          <ContactSlide />
+          <PersonalSlide />
+        </Carousel>
+      </main>
+      <Dock
+        activeIndex={activeIndex}
+        onNavigate={goToSection}
+        onNext={next}
+        onPrev={prev}
+      />
+    </MotionConfig>
   );
 }
