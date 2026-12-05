@@ -1,0 +1,410 @@
+/**
+ * Every fact on the site lives here. Sources: the owner's CV
+ * (Ashwaq_Khazi.pdf), the previous portfolio copy in this repo, the owner's
+ * brief, and public GitHub repos under github.com/khaziashwaq. Nothing here is
+ * invented — if a link isn't public, it's omitted rather than guessed.
+ */
+
+export const person = {
+  name: "Ashwaq Khazi",
+  role: "Software Engineer",
+  company: "Inspera",
+  location: "Pune, India",
+  city: "Pune",
+  timeZone: "Asia/Kolkata",
+  email: "ashwaqkhazi1729@gmail.com",
+  links: {
+    github: "https://github.com/khaziashwaq",
+    linkedin: "https://www.linkedin.com/in/ashwaq-khazi/",
+    goodreads: "https://www.goodreads.com/user/show/162685763",
+    medium: "https://medium.com/@ashwaqkhazi1729",
+    substack: "https://ashwaqkhazi.substack.com",
+  },
+};
+
+export const principles = [
+  {
+    title: "Pragmatism",
+    text: "Do it right, but also do it before the coffee gets cold.",
+  },
+  {
+    title: "Distillation",
+    text: "Engineering is removing unnecessary complexity to reveal the core of a problem and its solution.",
+  },
+  {
+    title: "End-user centricity",
+    text: "Reduce friction for users, because frustration shouldn't be part of UX.",
+  },
+  {
+    title: "Intellectual humility",
+    text: "Learn from people smarter than me. Thankfully, the tech industry makes that very easy.",
+  },
+];
+
+export const interests = [
+  "AI-powered products",
+  "Developer tools",
+  "Automation",
+  "Side projects",
+  "Accessibility",
+  "System design",
+];
+
+export type Place =
+  "Inspera" | "HSBC" | "BitGlaze" | "Side projects" | "Research";
+export type ToolGroup = "Interface" | "Services" | "Delivery";
+
+/** The rack — skills from the CV. `at` = where the CV/site ties it to real work. */
+export const stack: {
+  name: string;
+  group: ToolGroup;
+  at: Place[];
+}[] = [
+  // Interface
+  { name: "React", group: "Interface", at: ["Inspera", "BitGlaze"] },
+  { name: "Next.js", group: "Interface", at: ["Inspera", "BitGlaze"] },
+  { name: "TypeScript", group: "Interface", at: ["Inspera", "BitGlaze"] },
+  { name: "JavaScript", group: "Interface", at: [] },
+  { name: "Redux", group: "Interface", at: ["Inspera"] },
+  { name: "Tailwind CSS", group: "Interface", at: ["BitGlaze"] },
+  { name: "Radix UI", group: "Interface", at: ["BitGlaze"] },
+  { name: "Storybook", group: "Interface", at: ["BitGlaze"] },
+  { name: "WCAG 2.2", group: "Interface", at: ["Inspera"] },
+  // Services
+  { name: "Java", group: "Services", at: ["HSBC"] },
+  { name: "Spring Boot", group: "Services", at: ["HSBC"] },
+  { name: "REST APIs", group: "Services", at: ["HSBC", "Inspera"] },
+  { name: "Microservices", group: "Services", at: ["HSBC"] },
+  { name: "Go", group: "Services", at: ["Inspera", "BitGlaze"] },
+  { name: "Node.js", group: "Services", at: ["Side projects"] },
+  { name: "Python", group: "Services", at: ["Research"] },
+  { name: "SQL", group: "Services", at: [] },
+  { name: "MySQL", group: "Services", at: [] },
+  { name: "Firestore", group: "Services", at: ["Side projects"] },
+  // Delivery
+  { name: "AWS Lambda", group: "Delivery", at: ["Inspera"] },
+  { name: "AWS S3", group: "Delivery", at: ["Inspera"] },
+  { name: "AWS SQS", group: "Delivery", at: ["Inspera"] },
+  { name: "CloudFront", group: "Delivery", at: ["Inspera"] },
+  { name: "Docker", group: "Delivery", at: ["HSBC"] },
+  { name: "Kubernetes", group: "Delivery", at: ["HSBC"] },
+  { name: "Jenkins", group: "Delivery", at: ["HSBC"] },
+  { name: "CI/CD", group: "Delivery", at: ["HSBC"] },
+];
+
+export const education = {
+  degree: "B.E., Electronics & Telecommunication Engineering",
+  school: "Pune Institute of Computer Technology",
+  period: "2019 — 2023",
+  grade: "CGPA 9.24 / 10",
+};
+
+export interface Camp {
+  id: string;
+  company: string;
+  via?: string;
+  location: string;
+  role: string;
+  period: string;
+  altitude: number;
+  summary: string;
+  metrics: { value: string; label: string }[];
+  points: string[];
+  tech: string[];
+  lesson: string;
+  current?: boolean;
+}
+
+export const camps: Camp[] = [
+  {
+    id: "bitglaze",
+    company: "BitGlaze",
+    location: "Nashik",
+    role: "Frontend Developer Intern",
+    period: "Jan 2023 — Apr 2023",
+    altitude: 0,
+    summary:
+      "Base camp. Built Glaze UI, the company's open-source React component library, and a Next.js BI dashboard.",
+    metrics: [
+      { value: "17", label: "Accessible, customizable components in Glaze UI" },
+      { value: "npm", label: "Published to npm and documented in Storybook" },
+      {
+        value: "BI",
+        label: "Interactive visualisations in a Next.js dashboard",
+      },
+    ],
+    points: [
+      "Built Glaze UI, the company's open-source React component library: 17 accessible, customizable components in TypeScript, Tailwind CSS and Radix UI, documented in Storybook and published to npm.",
+      "Built a Next.js dashboard with interactive BI visualizations, helping teams make faster and more informed decisions.",
+    ],
+    tech: [
+      "TypeScript",
+      "React",
+      "Tailwind CSS",
+      "Radix UI",
+      "Storybook",
+      "Next.js",
+    ],
+    lesson: "Accessible components are a product, not a side effect.",
+  },
+  {
+    id: "hsbc",
+    company: "HSBC",
+    location: "Pune",
+    role: "Software Engineer",
+    period: "Aug 2023 — Jun 2025",
+    altitude: 1000,
+    summary:
+      "Banking-grade APIs for Asia Pacific operations — and the Circle of Excellence award for high-performance APIs and stability during peak traffic.",
+    metrics: [
+      {
+        value: "15+",
+        label: "Spring Boot REST APIs shipped — operational errors down 15%",
+      },
+      {
+        value: "30%",
+        label: "Less deployment time: Docker, Kubernetes and Jenkins CI/CD",
+      },
+      {
+        value: "10+",
+        label: "Production releases — issue-resolution time down 22%",
+      },
+    ],
+    points: [
+      "Shipped 15+ Spring Boot REST APIs for APAC banking operations, cutting operational errors by 15%.",
+      "Containerized microservices with Docker and Kubernetes and automated Jenkins CI/CD, cutting deployment time by 30%.",
+      "Delivered 10+ production releases and resolved production issues, cutting issue-resolution time by 22%.",
+      "Received the Circle of Excellence award for high-performance APIs and stability during peak traffic.",
+    ],
+    tech: [
+      "Java",
+      "Spring Boot",
+      "Microservices",
+      "Docker",
+      "Kubernetes",
+      "Jenkins",
+    ],
+    lesson: "API governance at banking-grade scale.",
+  },
+  {
+    id: "inspera",
+    company: "Inspera",
+    via: "SA Technologies",
+    location: "Pune",
+    role: "Software Engineer",
+    period: "Jun 2025 — Present",
+    altitude: 2200,
+    summary:
+      "Reliability, authoring and accessibility for a high-concurrency exam lockdown and proctoring platform — on AWS.",
+    metrics: [
+      {
+        value: "30%",
+        label: "More stable under high concurrency (exam lockdown platform)",
+      },
+      {
+        value: "25%",
+        label: "Faster content-management turnaround in authoring",
+      },
+      {
+        value: "40%",
+        label: "More WCAG 2.2 AA compliance coverage, meeting the EAA",
+      },
+    ],
+    points: [
+      "Shipped reliability fixes for the exam lockdown platform, improving stability under high concurrency by 30%.",
+      "Built and maintained content-authoring interfaces in React, Redux and Next.js, cutting content-management turnaround time by 25%.",
+      "Worked with AWS: Lambda for serverless functions, S3 for asset storage, SQS for event-driven messaging, and CloudFront for content delivery.",
+      "Led the web accessibility initiative, driving WCAG 2.2 AA adoption across multiple products to meet European Accessibility Act (EAA) requirements and raising compliance coverage by 40%.",
+    ],
+    tech: [
+      "React",
+      "Redux",
+      "Next.js",
+      "TypeScript",
+      "AWS Lambda",
+      "S3",
+      "SQS",
+      "CloudFront",
+    ],
+    lesson: "Building accessible products at enterprise scale.",
+    current: true,
+  },
+];
+
+export type PreviewKind =
+  | "keymuse"
+  | "movemate"
+  | "tabmind"
+  | "apiext"
+  | "calmcove"
+  | "glazeui"
+  | "research";
+
+export interface Project {
+  slug: PreviewKind;
+  name: string;
+  tagline: string;
+  /** Omitted where the original copy never stated one — nothing is invented. */
+  problem?: string;
+  solution: string;
+  role: string;
+  stack: string[];
+  github?: string;
+  live?: string;
+  status?: string;
+  decisions?: string[];
+  paper?: string;
+}
+
+export const projects: Project[] = [
+  {
+    slug: "keymuse",
+    name: "KeyMuse",
+    tagline: "An interactive piano practice studio in the browser.",
+    problem:
+      "Learning a song on the piano usually means juggling sheet music, a metronome and guesswork about which notes you missed.",
+    solution:
+      "Search for a song, open it in a falling-note studio, pick a starting point and a hand, then play. Wait mode holds each note until you play it; Continuous mode plays along at your tempo and records what you miss. Input comes from a microphone (pitch detection runs locally), a MIDI keyboard, the computer keyboard or the on-screen keys.",
+    role: "Personal project",
+    stack: ["React", "TypeScript", "Vite", "Web Audio", "Web MIDI", "Vitest"],
+    github: "https://github.com/khaziashwaq/KeyMuse",
+    live: "https://key-muse-nine.vercel.app",
+  },
+  {
+    slug: "movemate",
+    name: "MoveMate",
+    tagline: "Find a roommate. Sell the sofa. One place for moving.",
+    problem:
+      "Moving means hunting for a roommate on one site and offloading or buying furniture on another.",
+    solution:
+      "A single platform for finding roommates and buying or selling furniture, built on the Next.js App Router with Supabase for data and auth, React Query on the client, validated forms and map-based browsing.",
+    role: "Personal project",
+    stack: [
+      "Next.js",
+      "TypeScript",
+      "Supabase",
+      "React Query",
+      "Zod",
+      "Leaflet",
+    ],
+    github: "https://github.com/khaziashwaq/MoveMate",
+  },
+  {
+    slug: "tabmind",
+    name: "TabMind",
+    tagline: "AI-assisted browser tab management.",
+    problem: "Forty open tabs is not a workflow — it's a pile.",
+    solution:
+      "A browser companion that uses AI to help manage and make sense of open tabs.",
+    role: "Personal project",
+    stack: ["Browser extension", "AI"],
+    status: "No public link yet",
+  },
+  {
+    slug: "apiext",
+    name: "API Dev Extension",
+    tagline: "API testing and debugging, where developers already are.",
+    problem:
+      "Switching tools to fire a request or inspect a response breaks flow.",
+    solution: "A developer-focused extension for testing and debugging APIs.",
+    role: "Personal project",
+    stack: ["Extension", "HTTP", "Developer tools"],
+    status: "No public link yet",
+  },
+  {
+    slug: "calmcove",
+    name: "CalmCove",
+    tagline: "AI-powered mental health journaling with community sharing.",
+    solution:
+      "A full-stack journaling app — Next.js with Node.js API routes, Firestore and Google OAuth — with LLaMA 3.1 mood insights via Groq, kept on track by prompt guardrails. Deployed with a community story feed.",
+    decisions: [
+      "User-data APIs verify Firebase ID tokens server-side with the Admin SDK.",
+      "Private pages gated behind Next.js middleware.",
+      "Groq LLaMA 3.1 via serverless routes for low-latency mood insights, with prompt guardrails.",
+    ],
+    role: "Personal project",
+    stack: [
+      "Next.js",
+      "Node.js",
+      "TypeScript",
+      "Firebase",
+      "Firestore",
+      "Groq",
+    ],
+    github: "https://github.com/khaziashwaq/CalmCove",
+    live: "https://calmcove.vercel.app",
+  },
+  {
+    slug: "glazeui",
+    name: "Glaze UI",
+    tagline:
+      "An accessible, type-safe React component library with zero friction.",
+    solution:
+      "BitGlaze's open-source React component library: 17 accessible, customizable components in TypeScript, Tailwind CSS and Radix UI — documented in Storybook and published to npm.",
+    decisions: [
+      "Built on Radix UI for correct accessibility out of the box.",
+      "TypeScript generics for a safer, scalable component API.",
+      "Every component documented in Storybook before it ships.",
+    ],
+    role: "Built at BitGlaze",
+    stack: [
+      "TypeScript",
+      "React",
+      "Tailwind CSS",
+      "Radix UI",
+      "Storybook",
+      "npm",
+    ],
+    github: "https://github.com/Rugz007/glaze-ui",
+  },
+  {
+    slug: "research",
+    name: "Hybrid Dense–Sparse IR",
+    tagline: "Information retrieval on code-mixed Banglish social media text.",
+    solution:
+      "Co-developed a Python retrieval pipeline that fuses BM25 with a fine-tuned multilingual Sentence Transformer via Reciprocal Rank Fusion — a 38% MAP@10 gain over BM25, ranked 6th in the FIRE 2025 shared task. Published in CEUR-WS Vol. 4173.",
+    decisions: [
+      "Sparse + dense: BM25 for exact terms, a multilingual Sentence Transformer for meaning across Bangla–English code-mixing.",
+      "Reciprocal Rank Fusion to merge the two rankings without score calibration.",
+    ],
+    role: "Co-author · FIRE 2025",
+    stack: [
+      "Python",
+      "BM25",
+      "Sentence Transformers",
+      "Reciprocal Rank Fusion",
+    ],
+    paper: "https://ceur-ws.org/Vol-4173/T3-7.pdf",
+  },
+];
+
+export const hobbies = [
+  {
+    name: "MMA",
+    text: "I follow the UFC closely and have recently started doing bag work and shadow boxing.",
+  },
+  {
+    name: "Bouldering",
+    text: "An intermediate climber who enjoys cracking the beta.",
+  },
+  {
+    name: "Keyboard",
+    text: "Self-taught. Currently learning Für Elise — a nice break from screen time.",
+  },
+  {
+    name: "Gym",
+    text: "Five days a week on a push, pull, legs, arms, chest & back split.",
+  },
+];
+
+export const learning = {
+  title: "System Design Architecture",
+  source: "ByteByteGo",
+  text: "Distributed systems patterns, load balancing, database sharding, and microservices at scale.",
+  tags: ["Distributed Systems", "Load Balancing", "Sharding", "Microservices"],
+};
+
+export const writing = {
+  title: "A Nietzschean Ascent",
+  href: "https://medium.com/@ashwaqkhazi1729/a-nietzschean-ascent-c676279fa2a5",
+};
