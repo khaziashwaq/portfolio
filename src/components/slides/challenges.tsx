@@ -217,6 +217,7 @@ interface Challenge {
   stack: string[];
   decisions: string[];
   link?: string;
+  linkLabel?: string;
 }
 
 const challenges: Challenge[] = [
@@ -248,7 +249,8 @@ const challenges: Challenge[] = [
       "Groq LLaMA 3.1 via serverless routes for low-latency mood insights.",
       "Google OAuth + middleware-protected routes with ambient Framer Motion UI.",
     ],
-    link: "https://github.com/khaziashwaq/CalmCove",
+    link: "https://calmcove.vercel.app/",
+    linkLabel: "Visit live site",
   },
 ];
 
@@ -286,9 +288,12 @@ function ChallengeCard({ c, index }: { c: Challenge; index: number }) {
             rel="noopener noreferrer"
             className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md border border-border px-3 text-sm text-muted-foreground transition-colors duration-200 hover:border-border-strong hover:text-foreground"
           >
-            Source
+            {c.linkLabel ?? "Source"}
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="sr-only">for {c.title} on GitHub (opens in a new tab)</span>
+            <span className="sr-only">
+              for {c.title}
+              {c.linkLabel ? "" : " on GitHub"} (opens in a new tab)
+            </span>
           </a>
         )}
       </div>
