@@ -2,7 +2,13 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { ArrowRight, Pause, Play, StepForward } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRightIcon,
+  Pause,
+  Play,
+  StepForward,
+} from "lucide-react";
 import Image from "next/image";
 import { Slide } from "@/components/carousel";
 
@@ -104,7 +110,9 @@ function QuoteRotator() {
             type="button"
             className={iconButton}
             onClick={() => setPaused((p) => !p)}
-            aria-label={paused ? "Resume quote rotation" : "Pause quote rotation"}
+            aria-label={
+              paused ? "Resume quote rotation" : "Pause quote rotation"
+            }
             aria-pressed={paused}
           >
             {paused ? (
@@ -156,7 +164,10 @@ function Portrait({ className }: { className?: string }) {
 export function PhilosophySlide() {
   return (
     <Slide id="philosophy">
-      <div className="grid-bg pointer-events-none absolute inset-0" aria-hidden="true" />
+      <div
+        className="grid-bg pointer-events-none absolute inset-0"
+        aria-hidden="true"
+      />
 
       <div className="relative mx-auto flex min-h-full w-full max-w-6xl flex-col justify-center px-6 pt-12 sm:px-12 sm:pt-16 lg:px-16">
         <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
@@ -171,7 +182,10 @@ export function PhilosophySlide() {
               <Portrait className="relative w-20 shrink-0 lg:hidden" />
               <p className="flex items-center gap-3 font-mono text-label uppercase tracking-[0.22em] text-subtle">
                 <span className="text-accent-color">01</span>
-                <span className="h-px w-8 bg-border-strong" aria-hidden="true" />
+                <span
+                  className="h-px w-8 bg-border-strong"
+                  aria-hidden="true"
+                />
                 Philosophy
               </p>
             </div>
@@ -210,10 +224,16 @@ export function PhilosophySlide() {
                 />
               </a>
               <a
-                href="#contact"
+                href="https://drive.google.com/file/d/1SlSehm77ObEBCqcJt1Dgxvjfk5JXC3Sb/view?usp=sharing"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex h-11 items-center rounded-md border border-border-strong px-5 text-sm font-semibold text-foreground transition-colors duration-200 hover:bg-white/5"
               >
-                Get in touch
+                Resume
+                <ArrowUpRightIcon
+                  className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
               </a>
             </div>
 
@@ -249,7 +269,9 @@ export function PhilosophySlide() {
                 className="absolute -top-px left-0 h-px w-full origin-left scale-x-0 bg-accent-strong transition-transform duration-300 group-hover:scale-x-100"
                 aria-hidden="true"
               />
-              <p className="font-mono text-label text-accent-color">{p.number}</p>
+              <p className="font-mono text-label text-accent-color">
+                {p.number}
+              </p>
               <h3 className="mt-2 text-lg font-semibold tracking-tight">
                 {p.title}
               </h3>
