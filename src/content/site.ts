@@ -235,17 +235,35 @@ export const roles: Role[] = [
   },
 ];
 
+/** A screenshot. Every print shows its media in the same 16:9 frame. */
 export interface Media {
-  kind: "image" | "video";
   src: string;
   /** Intrinsic pixel size of the asset. */
   width: number;
   height: number;
   alt: string;
-  /** Still frame shown before a video plays. */
-  poster?: string;
-  /** Hide the top band of a screenshot (used where the capture tool left an overlay). */
-  cropTop?: boolean;
+  /** Source pixels hidden at the top, where the capture tool left an overlay. */
+  cropTop?: number;
+  /** Where the sides are trimmed when the top is (0 = all from the right, 100 = all from the left). Default 50. */
+  focusX?: number;
+}
+
+/**
+ * One step of a workflow graph. A string is a node; `gate` is a node where the
+ * run stops until a person decides; `parallel` nodes run at the same time.
+ */
+export type FlowStep = string | { gate: string } | { parallel: string[] };
+
+/** A project's own workflow graph, drawn where there is no screenshot. */
+export interface Flow {
+  /** The file in the project's repo that defines the graph. */
+  source: string;
+  /** The graph in order, a lane (column, read top to bottom) per stretch. */
+  lanes: FlowStep[][];
+  /** The edges that loop back, in one line. */
+  loop: string;
+  /** The whole graph in words, for screen readers. */
+  alt: string;
 }
 
 export interface Project {
@@ -262,13 +280,55 @@ export interface Project {
   status?: string;
   decisions?: string[];
   paper?: string;
-  /** Screenshot or recording supplied by the owner; featured projects have one. */
+  /** Screenshot or recording supplied by the owner; featured projects have one, or a flow. */
   media?: Media;
+  flow?: Flow;
   /** Short label for the sticker on a featured piece. */
   kind?: string;
 }
 
 export const projects: Project[] = [
+  /*
+   * Software Factory: added at the owner's request (2026-12-08). Copy from the
+   * repo's README and agent-workflow/README.md. It has no screenshot, so its
+   * print is its LangGraph graph, node for node from agent-workflow/src/graph.ts
+   * (the main path; the handoff when the round budget runs out is left out).
+   */
+  {
+    slug: "softwarefactory",
+    name: "Software Factory",
+    tagline: "Turns a ticket into a reviewed, tested draft PR, with a person at both gates.",
+    solution:
+      "Point it at a Git repository and a ticket: text, a GitHub issue or a Jira key. A LangGraph workflow checks the ticket is ready, plans the change and waits for an engineer to approve it. Then it codes in an isolated worktree, runs the repo's own checks, has three reviewers critique the diff and fixes what they find, verifies user-visible changes in a real browser with Playwright, and asks again before opening a draft PR. It never merges.",
+    role: "Personal project",
+    stack: [
+      "TypeScript",
+      "LangGraph",
+      "Claude Agent SDK",
+      "Copilot SDK",
+      "Playwright",
+      "Python",
+      "FastAPI",
+    ],
+    github: "https://github.com/khaziashwaq/softwarefactory",
+    kind: "Agent workflow · runs locally",
+    flow: {
+      source: "agent-workflow/src/graph.ts",
+      lanes: [
+        ["__start__", "intake", "gather_context", "check_readiness", "write_spec", { gate: "authorize" }],
+        [
+          "prepare",
+          "code",
+          "checks",
+          { parallel: ["review_security", "review_quality", "review_frontend"] },
+          "triage",
+        ],
+        ["run_e2e", "commit", { gate: "publish_gate" }, "publish", "finish", "__end__"],
+      ],
+      loop: "a failed check, review or browser run goes back to code",
+      alt: "Software Factory's workflow graph: intake, gather context, check readiness and write the spec, then a person authorizes the plan. Prepare a worktree, code and run the checks; security, quality and frontend reviews run in parallel, then triage. Browser tests, commit, then a person approves the push; publish the draft PR and finish. A failed check, review or browser run goes back to code.",
+    },
+  },
   {
     slug: "keymuse",
     name: "KeyMuse",
@@ -283,7 +343,6 @@ export const projects: Project[] = [
     live: "https://key-muse-nine.vercel.app",
     kind: "Web app · live",
     media: {
-      kind: "image",
       src: "/keymuse.png",
       width: 1901,
       height: 1079,
@@ -355,11 +414,10 @@ export const projects: Project[] = [
     live: "https://calmcove.vercel.app",
     kind: "Full stack · live",
     media: {
-      kind: "image",
       src: "/calmcove.png",
       width: 1918,
       height: 1079,
-      cropTop: true,
+      cropTop: 120,
       alt: "CalmCove's home page: the headline “You don't have to face it alone.” beside an illustration of a person resting on a rocky island, with Explore Resources and Start Journaling buttons.",
     },
   },
@@ -368,6 +426,8 @@ export const projects: Project[] = [
    * for them to be featured, then their repos and live sites (2026-12-08).
    * Copy below describes only what those captures show; no stack or dates
    * are given because none were supplied (the language bars come from GitHub).
+   * Taronishé's phone recording was replaced, at the owner's request, by a
+   * capture of its live landing page at 1920 × 1080 (2026-12-08).
    */
   {
     slug: "dogear",
@@ -379,7 +439,6 @@ export const projects: Project[] = [
     live: "https://dogear-page.vercel.app",
     kind: "Web app · live",
     media: {
-      kind: "image",
       src: "/dogear.png",
       width: 1900,
       height: 1079,
@@ -396,30 +455,28 @@ export const projects: Project[] = [
     live: "https://thriftystore.vercel.app",
     kind: "E-commerce · live",
     media: {
-      kind: "image",
       src: "/thriftshop.png",
       width: 1895,
       height: 1079,
-      cropTop: true,
+      cropTop: 120,
+      focusX: 35,
       alt: "Thriftshop's Shop page: search and filter controls for category and size on the left, and product photos of an Acne Studios T-shirt, a North Face puffer and a Bering riding jacket, each marked Excellent and priced at ₹4,500.",
     },
   },
   {
     slug: "taronishe",
     name: "Taronishé",
-    tagline: "An online storefront for a bakery.",
+    tagline: "An online storefront for a patisserie.",
     solution:
-      "A storefront with full-bleed product photography and a cart, shown here on a phone.",
+      "A storefront for handcrafted desserts: the creations, the story behind them and custom cakes, each cake shown up close with its price, and a bag to order from.",
     github: "https://github.com/khaziashwaq/bakedecommerce",
     live: "https://taronishe.vercel.app",
     kind: "E-commerce · live",
     media: {
-      kind: "video",
-      src: "/bakingecommerce.mp4",
-      poster: "/taronishe-poster.jpg",
-      width: 394,
-      height: 846,
-      alt: "A phone recording of the Taronishé storefront: close-ups of chocolate cupcakes over a deep wine-red panel that reads “Every creation begins with an idea.”",
+      src: "/taronishe.png",
+      width: 1920,
+      height: 1080,
+      alt: "Taronishé's landing page: “Indulgence in every bite.” in large serif type on a wine-red ground with an Explore the collection button, beside an arched photo of chocolate being poured over a strawberry-topped cupcake.",
     },
   },
   {

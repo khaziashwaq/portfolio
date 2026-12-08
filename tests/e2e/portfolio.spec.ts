@@ -4,7 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { hobbies, person, projects, roles, stack } from "../../src/content/site";
 
-const FEATURED = ["KeyMuse", "CalmCove", "Taronishé", "Dogear", "Thriftshop"];
+const FEATURED = ["Software Factory", "KeyMuse", "CalmCove", "Taronishé", "Dogear", "Thriftshop"];
 
 /** The Goodreads snapshot the Off duty terminal lists. */
 const books: {
@@ -33,7 +33,7 @@ function watchForErrors(page: Page, baseURL: string) {
   return errors;
 }
 
-/** Scrolls the whole page so lazy images and videos get requested. */
+/** Scrolls the whole page so lazy images get requested. */
 async function scrollThrough(page: Page) {
   await page.evaluate(async () => {
     for (let y = 0; y < document.body.scrollHeight; y += 600) {
@@ -49,7 +49,6 @@ test.describe("page shell", () => {
     const errors = watchForErrors(page, baseURL!);
     await page.goto("/");
     await scrollThrough(page);
-    // The looping video keeps range requests open, so wait for load rather than network idle.
     await page.waitForLoadState("load");
     await page.waitForTimeout(1000);
     expect(errors).toEqual([]);
@@ -141,6 +140,38 @@ test.describe("hero", () => {
     expect(Math.abs(box.width / box.height - 159 / 155.6)).toBeLessThan(0.03);
   });
 
+  test("below lg the portrait and the title sit side by side, the name plate under them", async ({ browser }) => {
+    test.slow();
+    for (const width of [360, 412, 768]) {
+      // Reduced motion: the pieces are measured where they settle, not mid-flight.
+      const ctx = await browser.newContext({ viewport: { width, height: 800 }, reducedMotion: "reduce" });
+      const page = await ctx.newPage();
+      await page.goto("/");
+      await page.evaluate(() => document.fonts.ready);
+      const hero = page.locator("#top");
+      const portrait = (await hero.getByRole("img", { name: /^Portrait of Ashwaq/ }).boundingBox())!;
+      const heading = hero.getByText(/^Forward\s*deployed\s*engineer$/i);
+      const title = (await heading.boundingBox())!;
+      const underline = (await heading.locator("span > span").boundingBox())!; // its lowest ink
+      const plate = (await page.locator("#hero-title").locator("..").boundingBox())!;
+      const at = `${width}px`;
+      // Same row: the title is right of the portrait and within its height.
+      expect(title.x, at).toBeGreaterThanOrEqual(portrait.x + portrait.width - 1);
+      expect(title.y, at).toBeGreaterThanOrEqual(portrait.y - 1);
+      expect(title.y + title.height, at).toBeLessThanOrEqual(portrait.y + portrait.height + 1);
+      expect(title.x + title.width, at).toBeLessThanOrEqual(width);
+      // The name plate overlaps the portrait's foot, clear of the title's underline.
+      expect(plate.y, at).toBeGreaterThan(underline.y + underline.height);
+      expect(plate.y, at).toBeLessThan(portrait.y + portrait.height);
+      const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+      }));
+      expect(scrollWidth, at).toBeLessThanOrEqual(clientWidth);
+      await ctx.close();
+    }
+  });
+
   test("shows the live time in Pune", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("#top time")).toHaveText(/^\d{2}:\d{2}$/);
@@ -200,7 +231,7 @@ test.describe("navigation", () => {
 });
 
 test.describe("work", () => {
-  test("features the five projects with loaded media", async ({ page }) => {
+  test("features six projects: five with loaded media, one drawn from its graph", async ({ page }) => {
     await page.goto("/");
     const work = page.locator("#work");
     for (const name of FEATURED) {
@@ -209,7 +240,7 @@ test.describe("work", () => {
 
     await scrollThrough(page);
     const images = work.locator("img");
-    await expect(images).toHaveCount(4);
+    await expect(images).toHaveCount(5);
     for (const img of await images.all()) {
       await img.scrollIntoViewIfNeeded();
       await expect(img).toHaveAttribute("alt", /.{20,}/);
@@ -225,9 +256,47 @@ test.describe("work", () => {
   test("lists every other project on the index card", async ({ page }) => {
     await page.goto("/");
     const card = page.locator("#work").getByRole("heading", { name: "Also built" }).locator("..");
-    const others = projects.filter((p) => !p.media);
+    const others = projects.filter((p) => !p.media && !p.flow);
     for (const p of others) {
       await expect(card.getByText(p.name, { exact: true })).toBeVisible();
+    }
+  });
+
+  test("Software Factory's print is its workflow graph, one picture with its alt text", async ({ page }) => {
+    await page.goto("/");
+    const sf = projects.find((p) => p.slug === "softwarefactory")!;
+    const flow = sf.flow!;
+    const piece = page.locator("#work article").filter({ has: page.getByRole("heading", { name: sf.name }) });
+    // First in field work: the newest project, and the most forward-deployed one.
+    await expect(page.locator("#work article").first()).toHaveAttribute("aria-labelledby", "work-softwarefactory");
+    const graph = piece.getByRole("img", { name: flow.alt });
+    await expect(graph).toBeVisible();
+    await expect(graph).toContainText(flow.source);
+
+    // Every node of every row is drawn, in order; the two human gates stand out.
+    const names = flow.lanes.flat().flatMap((s) => (typeof s === "string" ? [s] : "gate" in s ? [s.gate] : s.parallel));
+    const drawn = await graph.locator("ol li").evaluateAll((lis) =>
+      lis.flatMap((li) => [...li.querySelectorAll(":scope > span")].flatMap((s) => {
+        const inner = [...s.querySelectorAll(":scope > span")];
+        return inner.length ? inner.map((i) => i.textContent!.trim()) : [s.textContent!.trim()];
+      })),
+    );
+    expect(drawn).toEqual(names);
+    await expect(graph.locator("ol")).toHaveCount(flow.lanes.length);
+    // It fits its frame: nothing is cut off at any width.
+    const fits = await graph.evaluate((el) => {
+      const canvas = el.querySelector("[data-canvas]") as HTMLElement;
+      const lanes = canvas.firstElementChild as HTMLElement;
+      return el.scrollHeight <= el.clientHeight + 1 && lanes.offsetWidth <= canvas.clientWidth && lanes.offsetHeight <= canvas.clientHeight;
+    });
+    expect(fits).toBe(true);
+    for (const gate of ["authorize", "publish_gate"]) {
+      await expect(graph.getByText(gate, { exact: true })).toHaveCSS("color", "rgb(233, 184, 36)");
+    }
+    // Dark in both themes, as the off-duty terminal is.
+    for (const theme of ["dark", "light"]) {
+      await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+      await expect(graph).toHaveCSS("background-color", "rgb(13, 14, 12)");
     }
   });
 
@@ -243,39 +312,42 @@ test.describe("work", () => {
     }
   });
 
-  test("the storefront recording can be paused and played", async ({ page }) => {
+  test("two projects to a row, every print in the same 16:9 frame", async ({ page }) => {
     await page.goto("/");
-    const video = page.locator("#work video");
-    await video.scrollIntoViewIfNeeded();
-    await expect(video).toHaveAttribute("poster", "/taronishe-poster.jpg");
-
-    const pause = page.getByRole("button", { name: /Pause the Taronishé recording/ });
-    await expect(pause).toBeVisible();
-    await expect.poll(() => video.evaluate((v: HTMLVideoElement) => !v.paused)).toBe(true);
-
-    await pause.click();
-    await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
-    await page.getByRole("button", { name: /Play the Taronishé recording/ }).click();
-    await expect.poll(() => video.evaluate((v: HTMLVideoElement) => !v.paused)).toBe(true);
+    const frames = page.locator("#work article [data-frame]");
+    await expect(frames).toHaveCount(FEATURED.length);
+    // Layout sizes, untouched by the tilt.
+    const boxes = await frames.evaluateAll((els) =>
+      els.map((el) => {
+        const f = el as HTMLElement;
+        return { w: f.offsetWidth, h: f.offsetHeight, top: f.closest("article")!.offsetTop };
+      }),
+    );
+    for (const b of boxes) {
+      expect(Math.abs(b.w - boxes[0].w)).toBeLessThanOrEqual(1);
+      expect(Math.abs(b.h - boxes[0].h)).toBeLessThanOrEqual(1);
+      expect(Math.abs(b.w / b.h - 16 / 9)).toBeLessThan(0.02);
+    }
+    const width = page.viewportSize()!.width;
+    if (width >= 768) {
+      for (let i = 0; i < boxes.length; i += 2) expect(boxes[i + 1].top).toBe(boxes[i].top);
+    }
+    // Taronishé is a capture of its live landing page now, not a phone recording.
+    await expect(page.locator("#work video")).toHaveCount(0);
+    await expect(page.locator('#work img[src*="taronishe"]')).toHaveCount(1);
   });
 });
 
 test.describe("reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
 
-  test("nothing animates in and the video does not start on its own", async ({ page }) => {
+  test("nothing animates in", async ({ page }) => {
     await page.goto("/");
     const names = await page
       .locator(".settle, .swing")
       .evaluateAll((els) => els.map((el) => getComputedStyle(el).animationName));
     expect(names.length).toBeGreaterThan(0);
     expect(new Set(names)).toEqual(new Set(["none"]));
-
-    const video = page.locator("#work video");
-    await video.scrollIntoViewIfNeeded();
-    await page.waitForTimeout(500);
-    expect(await video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
-    await expect(page.getByRole("button", { name: /Play the Taronishé recording/ })).toBeVisible();
   });
 });
 
@@ -731,7 +803,7 @@ test.describe("editor tabs, screws and containers", () => {
     await page.goto("/");
     await expect(page.locator(".tape, .crop-marks")).toHaveCount(0);
     const sets = page.locator(".screws");
-    // Nameplate, 5 prints, index card, 3 role sheets.
+    // Nameplate, 6 prints, index card, 3 role sheets.
     await expect(sets).toHaveCount(1 + FEATURED.length + 1 + roles.length);
     for (const set of await sets.all()) {
       await expect(set).toHaveAttribute("aria-hidden", "true");

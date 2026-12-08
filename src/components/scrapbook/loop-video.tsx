@@ -2,14 +2,22 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
-import type { Media } from "@/content/site";
+
+/** A screen recording and the still shown before it plays. */
+export interface Recording {
+  src: string;
+  poster: string;
+  width: number;
+  height: number;
+  alt: string;
+}
 
 /**
  * A short muted screen recording. Plays on its own only when the visitor
  * hasn't asked for reduced motion, and always has a pause/play control
  * (WCAG 2.2.2: moving content longer than five seconds must be pausable).
  */
-export function LoopVideo({ media, label }: { media: Media; label: string }) {
+export function LoopVideo({ media, label }: { media: Recording; label: string }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
 
