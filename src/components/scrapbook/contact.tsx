@@ -1,6 +1,7 @@
 import { Download, Minus, Send, Square, X } from "lucide-react";
 import { person } from "@/content/site";
 import { buildBranch, buildCommit, buildDate, publicFileSize } from "@/lib/build-info";
+import { shortUrl } from "@/lib/utils";
 import { CopyEmail } from "./copy-email";
 import { EmailComposer } from "./email-composer";
 import { OutLink, Shell } from "./primitives";
@@ -24,12 +25,6 @@ const ELSEWHERE = [
   { label: "Medium", href: person.links.medium },
   { label: "Substack", href: person.links.substack },
 ];
-
-/** "github.com/khaziashwaq" from a profile URL: the address, without the noise. */
-const shortUrl = (href: string) => {
-  const u = new URL(href);
-  return (u.host.replace(/^www\./, "") + u.pathname).replace(/\/$/, "");
-};
 
 /** A desktop window's title bar. Decorative: the controls are drawn, not buttons. */
 function TitleBar() {

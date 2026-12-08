@@ -217,6 +217,28 @@
     clip-path: polygon(25% 6%, 75% 6%, 100% 50%, 75% 94%, 25% 94%, 0 50%);
   }
 
+  /*
+   * The Off duty terminal (off-duty.tsx) is dark in both themes, as terminals
+   * are. It re-declares the dark tokens for what it holds, so text-ink,
+   * text-run and the rest read as they do on the dark bench. Contrast on
+   * #0d0e0c: ink 16.2, ink-2 10.1, ink-3 7.2, run 11.1, hazard 10.5,
+   * signal-ink (the focus ring) 7.5; ink-3 on the panel strip (#1c1d1a) 6.3.
+   */
+  .term {
+    color-scheme: dark;
+    --paper: #0d0e0c;
+    --card: #1c1d1a;
+    --ink: #ecebe5;
+    --ink-2: #bdbbb2;
+    --ink-3: #a09e95;
+    --rule: rgb(255 255 255 / 0.14);
+    --run: #4ade80;
+    --hazard: #e9b824;
+    --signal-ink: #ff7a45;
+    background-color: var(--paper);
+    color: var(--ink);
+  }
+
   /* Anything on a coloured swatch keeps dark ink, in either theme. */
   .swatch,
   .swatch-hover:hover {

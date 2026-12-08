@@ -2,9 +2,16 @@ import { execSync } from "node:child_process";
 import { readFileSync, statSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { person, projects, roles, stack } from "../../src/content/site";
+import { hobbies, person, projects, roles, stack } from "../../src/content/site";
 
 const FEATURED = ["KeyMuse", "CalmCove", "Taronishé", "Dogear", "Thriftshop"];
+
+/** The Goodreads snapshot the Off duty terminal lists. */
+const books: {
+  read: { title: string; author: string; cover: string }[];
+  toRead: unknown[];
+} = JSON.parse(readFileSync("src/data/books.json", "utf8"));
+const tidy = (s: string) => s.replace(/\s+/g, " ").trim();
 
 /** A new Gmail message addressed to `to`, as the site links it. */
 const gmailTo = (to: string) => `https://mail.google.com/mail/?${new URLSearchParams({ view: "cm", fs: "1", to })}`;
@@ -159,12 +166,13 @@ test.describe("résumé", () => {
 });
 
 test.describe("navigation", () => {
-  // Phones get shorter tab labels, so each tab is matched on either.
+  // Below xl the tabs get shorter labels, so each tab is matched on either.
   for (const [label, id] of [
     [/^(Field work|Work)$/, "work"],
     [/^(Deployments|Roles)$/, "experience"],
     [/^(Toolkit|Kit)$/, "stack"],
-    [/^Contact$/, "contact"],
+    [/^(Off duty|Life)$/, "off-duty"],
+    [/^(Contact|Mail)$/, "contact"],
   ] as const) {
     test(`the ${id} tab jumps to its section and is marked current`, async ({ page }) => {
       await page.goto("/");
@@ -385,7 +393,7 @@ test.describe("contact", () => {
 
 test.describe("header name selection", () => {
   test.beforeEach(({ isMobile }) => {
-    test.skip(isMobile, "the name is hidden below the sm breakpoint");
+    test.skip(isMobile, "the name is hidden below the md breakpoint");
   });
 
   const positions = (page: Page) =>
@@ -633,6 +641,56 @@ test.describe("command menu", () => {
   });
 });
 
+test.describe("off duty", () => {
+  test("is a terminal: finger prints the hobbies, ls the books read, in the owner's words", async ({ page }) => {
+    await page.goto("/");
+    const section = page.locator("#off-duty");
+    await expect(section.getByRole("heading", { level: 2 })).toHaveText("Off duty");
+    // Between the toolkit and the contact window.
+    const order = await page.evaluate(() => [...document.querySelectorAll("main > section")].map((s) => s.id));
+    expect(order.indexOf("off-duty")).toBe(order.indexOf("stack") + 1);
+    expect(order.indexOf("contact")).toBe(order.indexOf("off-duty") + 1);
+
+    const term = section.locator("[data-terminal]");
+    await expect(term).toHaveCount(1);
+    await expect(term).toHaveCSS("rotate", "none");
+
+    // Hobbies, under their own heading, exactly as site.ts has them.
+    await expect(section.getByRole("heading", { level: 3, name: "Hobbies" })).toBeVisible();
+    const terms = section.locator("dl dt");
+    await expect(terms).toHaveText(hobbies.map((h) => h.name));
+    await expect(section.locator("dl dd")).toHaveText(hobbies.map((h) => h.text));
+
+    // Every book read, its cover named by title and author.
+    await expect(section.getByRole("heading", { level: 3, name: "Books I've read" })).toBeAttached();
+    const covers = section.getByRole("listitem").getByRole("img");
+    await expect(covers).toHaveCount(books.read.length);
+    expect(await covers.evaluateAll((imgs) => imgs.map((i) => i.getAttribute("alt")))).toEqual(
+      books.read.map((b) => `${tidy(b.title)} by ${tidy(b.author)}`),
+    );
+    await expect(section.getByText(`${books.toRead.length} more books on my to-read shelf.`)).toBeAttached();
+
+    const shelves = section.getByRole("link", { name: /My Goodreads shelves/ });
+    await expect(shelves).toHaveAttribute("href", person.links.goodreads);
+    await expect(shelves).toHaveAttribute("target", "_blank");
+
+    // The typed commands are decoration; screen readers get what they print.
+    for (const p of await section.locator("p:has(> span.text-run)").all()) {
+      await expect(p).toHaveAttribute("aria-hidden", "true");
+    }
+  });
+
+  test("stays dark in both themes, as terminals do", async ({ page }) => {
+    for (const theme of ["dark", "light"]) {
+      await page.addInitScript((t) => localStorage.setItem("theme", t), theme);
+      await page.goto("/");
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+      await expect(page.locator("#off-duty .term")).toHaveCSS("background-color", "rgb(13, 14, 12)");
+      await expect(page.locator("#off-duty dt").first()).toHaveCSS("color", "rgb(233, 184, 36)");
+    }
+  });
+});
+
 test.describe("editor tabs, screws and containers", () => {
   test("the open tab carries the accent line and joins the page; the others are plain text", async ({ page }) => {
     await page.goto("/#experience");
@@ -655,14 +713,18 @@ test.describe("editor tabs, screws and containers", () => {
     expect((await style("a:not([aria-current])")).bg).toBe("rgba(0, 0, 0, 0)");
   });
 
-  test("all four tabs fit a 360px phone without scrolling", async ({ browser, baseURL }) => {
-    const ctx = await browser.newContext({ baseURL, viewport: { width: 360, height: 780 }, hasTouch: true, isMobile: true });
-    const page = await ctx.newPage();
-    await page.goto("/");
-    const nav = page.getByRole("navigation", { name: "Sections" });
-    expect(await nav.evaluate((n) => n.scrollWidth - n.clientWidth)).toBeLessThanOrEqual(0);
-    await expect(nav.getByRole("link", { name: "Contact" })).toBeInViewport({ ratio: 1 });
-    await ctx.close();
+  test("all five tabs fit without scrolling, from a 360px phone to a wide desktop", async ({ browser, baseURL }) => {
+    test.slow(); // seven page loads
+    for (const width of [360, 412, 640, 768, 1024, 1280, 1440]) {
+      const ctx = await browser.newContext({ baseURL, viewport: { width, height: 780 }, hasTouch: width < 640, isMobile: width < 640 });
+      const page = await ctx.newPage();
+      await page.goto("/");
+      const nav = page.getByRole("navigation", { name: "Sections" });
+      await expect(nav.getByRole("link")).toHaveCount(5);
+      expect(await nav.evaluate((n) => n.scrollWidth - n.clientWidth), `${width}px`).toBeLessThanOrEqual(0);
+      await expect(nav.getByRole("link", { name: /^(Contact|Mail)$/ }), `${width}px`).toBeInViewport({ ratio: 1 });
+      await ctx.close();
+    }
   });
 
   test("no tape or crop marks; every paper piece is held by four decorative screws", async ({ page }) => {

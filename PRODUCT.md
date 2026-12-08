@@ -30,7 +30,7 @@ Read on desktop between other tabs (recruiter pipelines, LinkedIn, GitHub) and o
 ## Capabilities and Constraints
 
 - Next.js 16 (App Router) + React 19 + Tailwind CSS 4, TypeScript strict. Deployed as a single page.
-- Sections in scope: Experience, Projects, Skills/stack, Contact. The previous "off the clock" section (Goodreads shelf, hobbies, learning, writing) is out of scope for the page.
+- Sections in scope: Experience, Projects, Skills/stack, Off duty, Contact. Off duty is the personal section the owner asked for (2026-12-08): hobbies (from `site.ts`) and the Goodreads shelf (the snapshot in `src/data/books.json`) only; learning and writing stay off the page.
 - Primary actions: download résumé (`Ashwaq_Khazi.pdf`), email, GitHub.
 - All facts live in `src/content/site.ts`; nothing on the site is invented. Projects without public links say so rather than guessing.
 

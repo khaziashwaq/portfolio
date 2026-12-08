@@ -68,6 +68,7 @@ const SECTIONS = [
   { id: "work", label: "Field work", keywords: "projects" },
   { id: "experience", label: "Deployments", keywords: "experience roles jobs" },
   { id: "stack", label: "Toolkit", keywords: "stack skills tools" },
+  { id: "off-duty", label: "Off duty", keywords: "personal hobbies books reading goodreads" },
   { id: "contact", label: "Contact", keywords: "email write" },
 ];
 

@@ -6,12 +6,16 @@ import { cn } from "@/lib/utils";
 import { CommandMenuButton } from "./command-palette";
 import { ThemeToggle } from "./theme-toggle";
 
-/** `short` is what fits four tabs beside the CV button on a phone. */
+/**
+ * `short` is what fits five tabs beside the CV button on a 360px phone, and
+ * beside the name and command menu up to xl, where the full labels fit.
+ */
 const LINKS = [
   { id: "work", label: "Field work", short: "Work" },
   { id: "experience", label: "Deployments", short: "Roles" },
   { id: "stack", label: "Toolkit", short: "Kit" },
-  { id: "contact", label: "Contact", short: "Contact" },
+  { id: "off-duty", label: "Off duty", short: "Life" },
+  { id: "contact", label: "Contact", short: "Mail" },
 ] as const;
 
 type SectionId = (typeof LINKS)[number]["id"];
@@ -61,10 +65,10 @@ export function TopBar() {
 
   return (
     <header className="sticky top-0 z-50 border-b-[1.5px] border-ink bg-paper">
-      <div className="mx-auto flex h-14 w-full max-w-6xl items-stretch gap-2 px-5 sm:gap-6 sm:px-8">
+      <div className="mx-auto flex h-14 w-full max-w-6xl items-stretch gap-1.5 px-5 sm:gap-6 sm:px-8">
         <a
           href="#top"
-          className="brand-select hidden items-center gap-2 self-center no-underline sm:inline-flex"
+          className="brand-select hidden items-center gap-2 self-center no-underline md:inline-flex"
         >
           <span className="relative font-display text-2xl font-extrabold uppercase leading-none tracking-wide">
             Ashwaq
@@ -97,14 +101,14 @@ export function TopBar() {
                     href={`#${id}`}
                     aria-current={current ? "location" : undefined}
                     className={cn(
-                      "relative flex h-10 items-center border-x-[1.5px] px-2 font-mono text-[11px] font-semibold uppercase tracking-[0.06em] no-underline sm:px-4",
+                      "relative flex h-10 items-center border-x-[1.5px] px-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.04em] no-underline sm:px-2 sm:tracking-[0.06em] lg:px-4",
                       current
                         ? "border-ink bg-paper text-ink before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:bg-hazard"
                         : "border-transparent text-ink-3 hover:text-ink",
                     )}
                   >
-                    <span className="sm:hidden">{short}</span>
-                    <span className="hidden sm:inline">{label}</span>
+                    <span className="xl:hidden">{short}</span>
+                    <span className="hidden xl:inline">{label}</span>
                   </a>
                 </li>
               );
@@ -118,7 +122,7 @@ export function TopBar() {
           <a
             href="/Ashwaq_Khazi.pdf"
             download
-            className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-[4px] border-[1.5px] border-ink bg-ink px-3 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-paper no-underline transition-colors hover:bg-ink-2"
+            className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-[4px] border-[1.5px] border-ink bg-ink px-2.5 font-mono text-[11px] font-medium uppercase sm:px-3 tracking-[0.08em] text-paper no-underline transition-colors hover:bg-ink-2"
           >
             <Download className="size-3.5" aria-hidden="true" />
             <span className="sm:hidden">CV</span>
