@@ -1,34 +1,25 @@
-import { MotionConfig } from "framer-motion";
-import { Intro } from "@/components/almanac/intro";
-import { Cursor } from "@/components/almanac/cursor";
-import { Rail } from "@/components/almanac/rail";
-import { Hero } from "@/components/almanac/hero";
-import { Skills } from "@/components/almanac/skills";
-import { Ascent } from "@/components/almanac/ascent";
-import { Work } from "@/components/almanac/work";
-import { OffClock } from "@/components/almanac/off-clock";
-import { Contact } from "@/components/almanac/contact";
-import { getLibrary } from "@/lib/goodreads";
+import { BackToTop } from "@/components/scrapbook/back-to-top";
+import { CommandPalette } from "@/components/scrapbook/command-palette";
+import { Contact } from "@/components/scrapbook/contact";
+import { Experience } from "@/components/scrapbook/experience";
+import { Hero } from "@/components/scrapbook/hero";
+import { Stack } from "@/components/scrapbook/stack";
+import { TopBar } from "@/components/scrapbook/top-bar";
+import { Work } from "@/components/scrapbook/work";
 
-// Re-render at most every 6h so the Goodreads shelf stays fresh (ISR).
-export const revalidate = 21600;
-
-export default async function Home() {
-  const library = await getLibrary();
-
+export default function Home() {
   return (
-    <MotionConfig reducedMotion="user">
-      <Intro />
-      <Cursor />
-      <Rail />
+    <>
+      <TopBar />
       <main id="main">
         <Hero />
-        <Skills />
-        <Ascent />
         <Work />
-        <OffClock library={library} />
+        <Experience />
+        <Stack />
         <Contact />
       </main>
-    </MotionConfig>
+      <BackToTop />
+      <CommandPalette />
+    </>
   );
 }

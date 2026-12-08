@@ -1,174 +1,381 @@
 @import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
 
 /*
- * THE ASCENT ALMANAC — design tokens
- * A paper-toned editorial publication crossed with a topographic survey.
+ * FIELD KIT — design tokens
+ * Engineering-grid paper, black ink, and the colours of kit cases and site
+ * signage: hazard yellow, safety orange, steel, olive, manila, concrete.
+ * Pieces are held down with hex-socket screws; facts sit in Docker-style container cards.
  *
- * Measured contrast (WCAG):
- *   ink on paper 15.6 · ink-2 on paper 7.3 · ink-3 on paper 5.0
- *   signal-deep on paper 4.9 (text-safe orange) · signal on ink 5.6
- *   signal (#ff4f17) on paper is 2.8 — graphics only, never text.
+ * Measured contrast (WCAG 2.2):
+ *   ink on paper 15.4 · ink-2 on paper 8.3 · ink-3 on paper 5.5
+ *   ink on hazard 11.1 · on flare 7.6 · on steel/olive/manila/concrete ≥ 10
+ *   signal-ink on paper 5.0 (text-safe; also the focus ring)
+ *   signal (#ff5a1f) is graphics only: the headline underline.
+ *
+ * Dark (the default, `data-theme="dark"` on <html>): a dark workbench.
+ *   ink on paper 15.6 · ink-2 on card 8.8 · ink-3 on card 6.3
+ *   signal-ink (#ff7a45) on card 6.5 and is the focus ring.
+ *
+ * Selection blue (the header name's Figma-style selection): 1px outline at
+ *   ≥ 3:1 against the header in both themes (light #0a64bf 5.0, dark
+ *   #0d99ff 6.2); its tag text ≥ 5.9.
+ * Swatches keep dark text in both themes (`.swatch`): ink on every swatch
+ *   ≥ 6.7, ink-2 on every swatch ≥ 4.7.
+ * Claude clay (the status-line spinner, decorative): #c15f3c on paper 3.6
+ *   light / 4.4 dark; on a swatch #9c4a2c, 4.2 / 3.5.
+ * Running green (--run, container dots and the composer's GET, which sits on
+ *   paper): #166534 on paper 6.0 / white 7.1; #4ade80 on paper 10.7 / card 9.7.
  */
 @theme inline {
   --color-paper: var(--paper);
-  --color-paper-2: var(--paper-2);
+  --color-card: var(--card);
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
   --color-ink-3: var(--ink-3);
   --color-rule: var(--rule);
-  --color-rule-strong: var(--rule-strong);
   --color-signal: var(--signal);
-  --color-signal-deep: var(--signal-deep);
-  --color-night: var(--night);
-  --color-night-2: var(--night-2);
-  --color-fog: var(--fog);
+  --color-signal-ink: var(--signal-ink);
+  --color-hazard: var(--hazard);
+  --color-flare: var(--flare);
+  --color-steel: var(--steel);
+  --color-olive: var(--olive);
+  --color-run: var(--run);
+  --color-select: var(--select);
+  --color-on-select: var(--on-select);
+  --color-manila: var(--manila);
+  --color-concrete: var(--concrete);
+  --color-print: var(--print);
 
-  --font-sans: var(--font-inter);
-  --font-mono: var(--font-jetbrains-mono);
-  --font-serif: var(--font-instrument-serif);
-  --font-display: var(--font-archivo);
+  --font-sans: var(--font-host-grotesk);
+  --font-display: var(--font-handjet);
+  --font-type: var(--font-special-elite);
+  --font-mono: var(--font-geist-mono);
 
-  /* shadcn compatibility (components/ui) */
-  --color-background: var(--paper);
-  --color-foreground: var(--ink);
-  --color-border: var(--rule);
-  --color-ring: var(--signal-deep);
-  --color-muted: var(--paper-2);
-  --color-muted-foreground: var(--ink-2);
-  --color-card: var(--paper);
-  --color-card-foreground: var(--ink);
-  --color-primary: var(--ink);
-  --color-primary-foreground: var(--paper);
-  --color-secondary: var(--paper-2);
-  --color-secondary-foreground: var(--ink);
-  --color-accent: var(--paper-2);
-  --color-accent-foreground: var(--ink);
-  --color-popover: var(--paper);
-  --color-popover-foreground: var(--ink);
-  --color-input: var(--rule-strong);
-  --color-destructive: #b3261e;
+  --shadow-paper: var(--shadow-paper-v);
+  --shadow-lift: var(--shadow-lift-v);
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --animate-marquee: marquee 38s linear infinite;
 }
 
 :root {
-  --paper: #efebe2;
-  --paper-2: #e5e0d4;
-  --ink: #141312;
-  --ink-2: #4f4b44;
-  --ink-3: #67625a;
-  --rule: rgba(20, 19, 18, 0.13);
-  --rule-strong: rgba(20, 19, 18, 0.28);
-  --signal: #ff4f17;
-  --signal-deep: #b53a0b;
-  --night: #141312;
-  --night-2: #1d1c1a;
-  --fog: #a29d92;
-  --radius: 0.25rem;
+  color-scheme: light;
+  --paper: #eeece6;
+  --paper-line: rgb(21 21 21 / 0.06);
+  --card: #ffffff;
+  --print: #ffffff;
+  --ink: #151515;
+  --ink-2: #45443f;
+  --ink-3: #5f5e58;
+  --rule: rgb(21 21 21 / 0.14);
+  --signal: #ff5a1f;
+  --signal-ink: #b33a00;
+  --hazard: #f5c42c;
+  --flare: #ff8552;
+  --steel: #bfcad3;
+  --olive: #c3c79a;
+  --manila: #e4d4a2;
+  --concrete: #d3d0c6;
+  --screw-head: #b8bec4;
+  --screw-ring: #2a2d30;
+  --run: #166534;
+  --on-swatch: #151515;
+  --on-swatch-2: #33322e;
+  --on-swatch-3: #3f3e39;
+  --select: #0a64bf;
+  --on-select: #ffffff;
+  --shadow-paper-v: 0 1px 1px rgb(21 21 21 / 0.1), 0 8px 18px -8px rgb(21 21 21 / 0.32);
+  --shadow-lift-v: 0 2px 3px rgb(21 21 21 / 0.1), 0 22px 34px -14px rgb(21 21 21 / 0.4);
+  --grid: 24px;
+}
+
+/* Dark workbench: the default theme. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #121311;
+  --paper-line: rgb(255 255 255 / 0.045);
+  --card: #1c1d1a;
+  --print: #e6e4dd;
+  --ink: #ecebe5;
+  --ink-2: #bdbbb2;
+  --ink-3: #a09e95;
+  --rule: rgb(255 255 255 / 0.14);
+  --signal-ink: #ff7a45;
+  --select: #0d99ff;
+  --on-select: #08111c;
+  --hazard: #e9b824;
+  --flare: #f47a47;
+  --steel: #aab6bf;
+  --olive: #b0b585;
+  --manila: #d3c38e;
+  --concrete: #b8b5ab;
+  --screw-head: #9aa2a9;
+  --screw-ring: #1a1c1e;
+  --run: #4ade80;
+  --shadow-paper-v: 0 1px 1px rgb(0 0 0 / 0.4), 0 10px 22px -8px rgb(0 0 0 / 0.7);
+  --shadow-lift-v: 0 2px 3px rgb(0 0 0 / 0.4), 0 24px 38px -14px rgb(0 0 0 / 0.8);
 }
 
 @layer base {
   * {
-    @apply border-rule;
+    border-color: var(--rule);
   }
   html {
-    @apply font-sans bg-paper text-ink;
+    font-family: var(--font-sans);
+    background-color: var(--paper);
+    color: var(--ink);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    scrollbar-color: var(--ink-3) var(--paper);
+    caret-color: var(--signal-ink);
   }
   body {
     font-size: 1rem;
     line-height: 1.6;
+    /* Engineering grid paper */
+    background-image:
+      linear-gradient(var(--paper-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--paper-line) 1px, transparent 1px);
+    background-size: var(--grid) var(--grid);
   }
   h1,
   h2,
   h3 {
     text-wrap: balance;
   }
-  p {
+  p,
+  li {
     text-wrap: pretty;
   }
+  a {
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1.5px;
+  }
+  /* Keyboard focus: a solid safety-orange ring, dark enough for 3:1 on every surface. */
   :focus-visible {
-    outline: 2px solid var(--signal-deep);
+    outline: 2px solid var(--signal-ink);
     outline-offset: 3px;
   }
-  .on-night :focus-visible {
-    outline-color: var(--signal);
-  }
   ::selection {
-    background: var(--signal);
+    background: var(--hazard);
+    color: var(--on-swatch);
+  }
+}
+
+/* ---------------------------------------------------------------------- */
+/* Paper pieces                                                           */
+/* ---------------------------------------------------------------------- */
+
+@layer components {
+  /*
+   * Hex-socket mounting screws (primitives.tsx): one in each corner of a
+   * piece, as if bolted to the bench. Flat steel head, dark ring and hex
+   * socket, each turned to its own angle. Sized by --screw, set in by --screw-inset.
+   */
+  .screws {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .screws > i {
+    position: absolute;
+    width: var(--screw);
+    height: var(--screw);
+    border-radius: 50%;
+    background: var(--screw-head);
+    box-shadow:
+      inset 0 0 0 1px var(--screw-ring),
+      0 1px 1.5px rgb(0 0 0 / 0.35);
+  }
+  .screws > i:nth-child(1) {
+    top: var(--screw-inset);
+    left: var(--screw-inset);
+    rotate: 14deg;
+  }
+  .screws > i:nth-child(2) {
+    top: var(--screw-inset);
+    right: var(--screw-inset);
+    rotate: -31deg;
+  }
+  .screws > i:nth-child(3) {
+    bottom: var(--screw-inset);
+    left: var(--screw-inset);
+    rotate: 47deg;
+  }
+  .screws > i:nth-child(4) {
+    bottom: var(--screw-inset);
+    right: var(--screw-inset);
+    rotate: -6deg;
+  }
+  .screws > i::before {
+    content: "";
+    position: absolute;
+    inset: 27%;
+    background: var(--screw-ring);
+    clip-path: polygon(25% 6%, 75% 6%, 100% 50%, 75% 94%, 25% 94%, 0 50%);
+  }
+
+  /* Anything on a coloured swatch keeps dark ink, in either theme. */
+  .swatch,
+  .swatch-hover:hover {
+    --ink: var(--on-swatch);
+    --ink-2: var(--on-swatch-2);
+    --ink-3: var(--on-swatch-3);
     color: var(--ink);
   }
-}
 
-@keyframes fall {
-  from {
-    transform: translateY(-120%);
+  /* Pieces laid on the page lift a little when you reach for them. */
+  .lift {
+    transition:
+      translate 0.35s var(--ease-out-expo),
+      rotate 0.35s var(--ease-out-expo),
+      box-shadow 0.35s var(--ease-out-expo);
   }
-  to {
-    transform: translateY(1200%);
+  .lift:hover,
+  .lift:focus-within {
+    translate: 0 -4px;
+    rotate: 0deg;
+    box-shadow: var(--shadow-lift-v);
   }
-}
 
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-/* Intro curtain — hides itself even without JS; skipped for return visits. */
-@keyframes curtain-out {
-  to {
-    transform: translateY(-100%);
-    visibility: hidden;
-  }
-}
-.intro-curtain {
-  animation: curtain-out 0.9s var(--ease-out-expo) 1.35s forwards;
-}
-.intro-seen .intro-curtain {
-  display: none;
-}
-
-@layer utilities {
-  /* Paper grain over the whole page */
-  .grain::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: 90;
+  /*
+   * Figma-style text selection around the header name (top-bar.tsx).
+   * Fitted to the glyph ink of "Ashwaq" in Handjet at 24px: about 3px clear on
+   * every side, the Q's tail included. One unit is 1/24 em, so at the header's
+   * 24px every edge lands on a whole pixel and the 1px line stays crisp.
+   * Absolutely positioned and faded with opacity only, so nothing shifts.
+   */
+  .selection-box {
+    --u: calc(1em / 24);
+    position: absolute;
+    top: 0;
+    left: calc(var(--u) * -2);
+    width: 3em;
+    height: calc(var(--u) * 25);
+    border: 1px solid var(--select);
+    opacity: 0;
     pointer-events: none;
-    opacity: 0.09;
-    mix-blend-mode: multiply;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    user-select: none;
+    transition: opacity 180ms ease-out;
   }
-  .no-scrollbar {
-    scrollbar-width: none;
+  /* Handles are centred on the outline's corners. */
+  .selection-handle {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    background: #ffffff;
+    border: 1px solid var(--select);
   }
-  .no-scrollbar::-webkit-scrollbar {
-    display: none;
+  .selection-handle:nth-child(1) {
+    top: -3px;
+    left: -3px;
+  }
+  .selection-handle:nth-child(2) {
+    top: -3px;
+    right: -3px;
+  }
+  .selection-handle:nth-child(3) {
+    bottom: -3px;
+    left: -3px;
+  }
+  .selection-handle:nth-child(4) {
+    bottom: -3px;
+    right: -3px;
+  }
+  .selection-tag {
+    position: absolute;
+    bottom: calc(100% + 4px);
+    left: -1px;
+    padding: 1px 3px;
+    border-radius: 2px;
+    background: var(--select);
+    color: var(--on-select);
+    font: 500 9px/1 var(--font-geist-mono), monospace;
+    letter-spacing: 0.04em;
+    text-transform: none;
+    white-space: nowrap;
+  }
+  /* Hover only where hovering is real, so a tap never leaves it stuck on. */
+  @media (hover: hover) and (pointer: fine) {
+    .brand-select:hover .selection-box {
+      opacity: 1;
+    }
+  }
+  /* For keyboard focus the selection is the focus indicator, so it replaces the ring. */
+  .brand-select:focus-visible {
+    outline: none;
+  }
+  .brand-select:focus-visible .selection-box {
+    opacity: 1;
+  }
+
+  /* Claude Code's spinner (claude-status.tsx): a one-glyph window over a strip. */
+  .claude-spinner {
+    display: inline-block;
+    width: 1.1em;
+    height: 1.25em;
+    overflow: hidden;
+    line-height: 1.25em;
+    text-align: center;
+    color: #c15f3c;
+  }
+  .swatch .claude-spinner {
+    color: #9c4a2c;
+  }
+  .claude-spinner > span {
+    display: flex;
+    flex-direction: column;
   }
 }
 
-html {
-  scroll-behavior: smooth;
+/* ---------------------------------------------------------------------- */
+/* The one authored moment: pieces settle onto the page on first paint.   */
+/* ---------------------------------------------------------------------- */
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    translate: 0 -22px;
+    scale: 1.05;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .settle {
+    animation: settle 0.7s var(--ease-out-expo) both;
+    animation-delay: calc(var(--i, 0) * 90ms + 80ms);
+  }
+  /* Ten glyphs, 1.25em each; with reduced motion it rests on the first, ✻. */
+  .claude-spinner > span {
+    animation: claude-spin 1.4s steps(10) infinite;
+  }
+}
+
+@keyframes claude-spin {
+  to {
+    translate: 0 -12.5em;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  .selection-box {
+    transition: none;
   }
-  .intro-curtain {
-    display: none;
+  .lift {
+    transition: none;
+  }
+  .lift:hover,
+  .lift:focus-within {
+    translate: none;
   }
 }

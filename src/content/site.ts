@@ -7,8 +7,13 @@
 
 export const person = {
   name: "Ashwaq Khazi",
+  /** How the owner presents himself on the site (his brief). */
+  headline: "Forward Deployed Engineer",
+  /** Job title on the CV. */
   role: "Software Engineer",
   company: "Inspera",
+  /** Employer that places him at Inspera. */
+  via: "SA Technologies",
   location: "Pune, India",
   city: "Pune",
   timeZone: "Asia/Kolkata",
@@ -99,32 +104,32 @@ export const education = {
   grade: "CGPA 9.24 / 10",
 };
 
-export interface Camp {
+export interface Role {
   id: string;
   company: string;
   via?: string;
   location: string;
   role: string;
   period: string;
-  altitude: number;
   summary: string;
   metrics: { value: string; label: string }[];
   points: string[];
   tech: string[];
   lesson: string;
   current?: boolean;
+  award?: string;
 }
 
-export const camps: Camp[] = [
+/** Chronological, oldest first. */
+export const roles: Role[] = [
   {
     id: "bitglaze",
     company: "BitGlaze",
     location: "Nashik",
     role: "Frontend Developer Intern",
     period: "Jan 2023 — Apr 2023",
-    altitude: 0,
     summary:
-      "Base camp. Built Glaze UI, the company's open-source React component library, and a Next.js BI dashboard.",
+      "Built Glaze UI, the company's open-source React component library, and a Next.js BI dashboard.",
     metrics: [
       { value: "17", label: "Accessible, customizable components in Glaze UI" },
       { value: "npm", label: "Published to npm and documented in Storybook" },
@@ -153,7 +158,6 @@ export const camps: Camp[] = [
     location: "Pune",
     role: "Software Engineer",
     period: "Aug 2023 — Jun 2025",
-    altitude: 1000,
     summary:
       "Banking-grade APIs for Asia Pacific operations — and the Circle of Excellence award for high-performance APIs and stability during peak traffic.",
     metrics: [
@@ -185,6 +189,7 @@ export const camps: Camp[] = [
       "Jenkins",
     ],
     lesson: "API governance at banking-grade scale.",
+    award: "Circle of Excellence award",
   },
   {
     id: "inspera",
@@ -193,7 +198,6 @@ export const camps: Camp[] = [
     location: "Pune",
     role: "Software Engineer",
     period: "Jun 2025 — Present",
-    altitude: 2200,
     summary:
       "Reliability, authoring and accessibility for a high-concurrency exam lockdown and proctoring platform — on AWS.",
     metrics: [
@@ -231,29 +235,37 @@ export const camps: Camp[] = [
   },
 ];
 
-export type PreviewKind =
-  | "keymuse"
-  | "movemate"
-  | "tabmind"
-  | "apiext"
-  | "calmcove"
-  | "glazeui"
-  | "research";
+export interface Media {
+  kind: "image" | "video";
+  src: string;
+  /** Intrinsic pixel size of the asset. */
+  width: number;
+  height: number;
+  alt: string;
+  /** Still frame shown before a video plays. */
+  poster?: string;
+  /** Hide the top band of a screenshot (used where the capture tool left an overlay). */
+  cropTop?: boolean;
+}
 
 export interface Project {
-  slug: PreviewKind;
+  slug: string;
   name: string;
   tagline: string;
   /** Omitted where the original copy never stated one — nothing is invented. */
   problem?: string;
   solution: string;
-  role: string;
-  stack: string[];
+  role?: string;
+  stack?: string[];
   github?: string;
   live?: string;
   status?: string;
   decisions?: string[];
   paper?: string;
+  /** Screenshot or recording supplied by the owner; featured projects have one. */
+  media?: Media;
+  /** Short label for the sticker on a featured piece. */
+  kind?: string;
 }
 
 export const projects: Project[] = [
@@ -269,6 +281,14 @@ export const projects: Project[] = [
     stack: ["React", "TypeScript", "Vite", "Web Audio", "Web MIDI", "Vitest"],
     github: "https://github.com/khaziashwaq/KeyMuse",
     live: "https://key-muse-nine.vercel.app",
+    kind: "Web app · live",
+    media: {
+      kind: "image",
+      src: "/keymuse.png",
+      width: 1901,
+      height: 1079,
+      alt: "KeyMuse's Discover screen: today's piece, Brahms' Intermezzo Op. 118 No. 2, with a Start practising button above falling notes landing on an on-screen piano keyboard.",
+    },
   },
   {
     slug: "movemate",
@@ -333,6 +353,74 @@ export const projects: Project[] = [
     ],
     github: "https://github.com/khaziashwaq/CalmCove",
     live: "https://calmcove.vercel.app",
+    kind: "Full stack · live",
+    media: {
+      kind: "image",
+      src: "/calmcove.png",
+      width: 1918,
+      height: 1079,
+      cropTop: true,
+      alt: "CalmCove's home page: the headline “You don't have to face it alone.” beside an illustration of a person resting on a rocky island, with Explore Resources and Start Journaling buttons.",
+    },
+  },
+  /*
+   * Dogear, Taronishé and Thriftshop: the owner supplied screenshots and asked
+   * for them to be featured, then their repos and live sites (2026-12-08).
+   * Copy below describes only what those captures show; no stack or dates
+   * are given because none were supplied (the language bars come from GitHub).
+   */
+  {
+    slug: "dogear",
+    name: "Dogear",
+    tagline: "A reading tracker for people who annotate.",
+    solution:
+      "Books live on shelves (read, reading, want to read) and move between them by drag and drop, alongside marginalia, lists, a reading diary and a yearly reading goal.",
+    github: "https://github.com/khaziashwaq/dogear",
+    live: "https://dogear-page.vercel.app",
+    kind: "Web app · live",
+    media: {
+      kind: "image",
+      src: "/dogear.png",
+      width: 1900,
+      height: 1079,
+      alt: "Dogear's home screen: a wooden bookcase with three shelves labelled Read, Reading and Want to read, each holding book spines, beside a sidebar with Marginalia, Lists and Diary.",
+    },
+  },
+  {
+    slug: "thriftshop",
+    name: "Thriftshop",
+    tagline: "A store for pre-owned fashion.",
+    solution:
+      "Browse second-hand pieces, search by brand, item or colour, and filter by category, size and brand. Every listing shows its brand, condition and price, and can be saved for later.",
+    github: "https://github.com/khaziashwaq/clothingstore",
+    live: "https://thriftystore.vercel.app",
+    kind: "E-commerce · live",
+    media: {
+      kind: "image",
+      src: "/thriftshop.png",
+      width: 1895,
+      height: 1079,
+      cropTop: true,
+      alt: "Thriftshop's Shop page: search and filter controls for category and size on the left, and product photos of an Acne Studios T-shirt, a North Face puffer and a Bering riding jacket, each marked Excellent and priced at ₹4,500.",
+    },
+  },
+  {
+    slug: "taronishe",
+    name: "Taronishé",
+    tagline: "An online storefront for a bakery.",
+    solution:
+      "A storefront with full-bleed product photography and a cart, shown here on a phone.",
+    github: "https://github.com/khaziashwaq/bakedecommerce",
+    live: "https://taronishe.vercel.app",
+    kind: "E-commerce · live",
+    media: {
+      kind: "video",
+      src: "/bakingecommerce.mp4",
+      poster: "/taronishe-poster.jpg",
+      width: 394,
+      height: 846,
+      alt: "A phone recording of the Taronishé storefront: close-ups of chocolate cupcakes over a deep wine-red panel that reads “Every creation begins with an idea.”",
+    },
   },
   {
     slug: "glazeui",

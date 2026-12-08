@@ -1,57 +1,47 @@
 import type { Metadata, Viewport } from "next";
-import {
-  Archivo,
-  Inter,
-  Instrument_Serif,
-  JetBrains_Mono,
-} from "next/font/google";
+import { Geist_Mono, Handjet, Host_Grotesk, Special_Elite } from "next/font/google";
 import { person } from "@/content/site";
 import "./globals.css";
 
-const archivo = Archivo({
-  variable: "--font-archivo",
-  subsets: ["latin"],
-  axes: ["wdth"],
-});
-
-const inter = Inter({
-  variable: "--font-inter",
+const handjet = Handjet({
+  variable: "--font-handjet",
   subsets: ["latin"],
 });
 
-const instrumentSerif = Instrument_Serif({
-  variable: "--font-instrument-serif",
+/** Typewriter face for field notes and asides. */
+const specialElite = Special_Elite({
+  variable: "--font-special-elite",
   subsets: ["latin"],
   weight: "400",
-  style: ["normal", "italic"],
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains-mono",
+const hostGrotesk = Host_Grotesk({
+  variable: "--font-host-grotesk",
   subsets: ["latin"],
 });
 
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
+
+/** Applies a saved light/dark choice before first paint; dark is the server default. */
+const themeScript = `try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
+
+const title = `${person.name} — ${person.headline}`;
 const description =
-  "Ashwaq Khazi is a software engineer at Inspera (previously HSBC) who works across the stack — React, Next.js, TypeScript, Go, Java and Spring Boot — turning messy problems into calm, accessible software.";
+  "Ashwaq Khazi is a forward deployed engineer — a software engineer at Inspera (previously HSBC) who works across the stack in React, Next.js, TypeScript, Go, Java and Spring Boot, building accessible, reliable software.";
 
 export const metadata: Metadata = {
-  title: "Ashwaq Khazi — Software Engineer",
+  title,
   description,
   icons: { icon: "/favicon.svg" },
-  openGraph: {
-    title: "Ashwaq Khazi — Noise in, signal out.",
-    description,
-    type: "website",
-  },
-  twitter: {
-    card: "summary",
-    title: "Ashwaq Khazi — Software Engineer",
-    description,
-  },
+  openGraph: { title, description, type: "website" },
+  twitter: { card: "summary", title, description },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#efebe2",
+  themeColor: "#121311",
 };
 
 const jsonLd = {
@@ -73,28 +63,29 @@ const jsonLd = {
   sameAs: Object.values(person.links),
 };
 
-// Runs before paint: return visitors (this session) and reduced-motion users skip the intro.
-const introScript = `try{if(sessionStorage.getItem('ak-intro')||matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('intro-seen')}sessionStorage.setItem('ak-intro','1')}catch(e){}`;
-
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
+    // Dark by default; the script below swaps in a saved choice before first paint.
     <html
       lang="en"
+      data-theme="dark"
       suppressHydrationWarning
-      className={`${archivo.variable} ${inter.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} antialiased`}
+      className={`${handjet.variable} ${specialElite.variable} ${hostGrotesk.variable} ${geistMono.variable}`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: introScript }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
+        {/* A plain inline script runs during parsing, before first paint. (next/script's
+            beforeInteractive is queued and runs later, which flashes the wrong theme.) */}
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="grain min-h-dvh bg-paper text-ink">
+      <body className="min-h-dvh">
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-ink focus:px-4 focus:py-2 focus:text-paper"

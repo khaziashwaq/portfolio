@@ -12,6 +12,11 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Local agent tooling and Playwright output; not part of the site.
+    ".claude/**",
+    ".impeccable/**",
+    "playwright-report/**",
+    "test-results/**",
   ]),
 ]);
 
