@@ -35,7 +35,6 @@ const description =
 export const metadata: Metadata = {
   title,
   description,
-  icons: { icon: "/favicon.svg" },
   openGraph: { title, description, type: "website" },
   twitter: { card: "summary", title, description },
 };

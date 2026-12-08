@@ -1,5 +1,5 @@
 import { execSync } from "node:child_process";
-import { statSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { person, projects, roles, stack } from "../../src/content/site";
@@ -906,5 +906,25 @@ test.describe("tool touches", () => {
     await expect(bar).toContainText("WCAG 2.2 AA · axe-checked");
     await expect(bar).toContainText(/Built \d{1,2} [A-Z][a-z]{2} \d{4}/);
     await expect(bar).toContainText("TypeScript JSX");
+  });
+});
+
+test.describe("tab icon", () => {
+  test("is the site's own: pixel AK on hazard yellow, as SVG, ICO and home-screen PNG", async ({ page, request }) => {
+    await page.goto("/");
+    const hrefs = await page
+      .locator('head link[rel="icon"], head link[rel="apple-touch-icon"]')
+      .evaluateAll((links) => links.map((l) => l.getAttribute("href") ?? ""));
+    const find = (file: string) => hrefs.find((h) => h.startsWith(`/${file}`));
+    for (const file of ["icon.svg", "favicon.ico", "apple-icon.png"]) {
+      const href = find(file);
+      expect(href, `${file} is linked`).toBeTruthy();
+      expect((await request.get(href!)).status()).toBe(200);
+    }
+    // Same yellow as the site's --hazard token.
+    const hazard = /--hazard:\s*(#[0-9a-f]{6})/i.exec(readFileSync("src/app/globals.css", "utf8"))![1];
+    expect(await (await request.get(find("icon.svg")!)).text()).toContain(hazard);
+    // The old almanac "AK." icon is gone.
+    expect((await request.get("/favicon.svg")).status()).toBe(404);
   });
 });
