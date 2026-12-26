@@ -1,5 +1,5 @@
 import { execSync } from "node:child_process";
-import { statSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 /**
@@ -49,6 +49,11 @@ export function publicFileSize(path: string): string | null {
   } catch {
     return null;
   }
+}
+
+/** URL of a file in public/, or null when it isn't there (yet). */
+export function publicFileUrl(path: string): string | null {
+  return existsSync(join(process.cwd(), "public", path)) ? `/${path}` : null;
 }
 
 /** The build date in Pune, e.g. "8 Dec 2026". */
