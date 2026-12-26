@@ -25,7 +25,7 @@ export function DemoCard({ demo, pending }: { demo: Demo; pending: string }) {
           src={video}
           poster={publicFileUrl(`ugc/${demo.id}.jpg`)}
           name={demo.brand}
-          sizes="(min-width: 1024px) 280px, (min-width: 640px) 240px, 68vw"
+          sizes="(min-width: 1024px) 220px, (min-width: 640px) 240px, 68vw"
         />
       ) : (
         // The outline is on its own element: inside a swatch, ink is dark in both themes.

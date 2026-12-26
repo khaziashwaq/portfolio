@@ -46,7 +46,7 @@ export const ugc = {
   },
   demos: {
     title: "Demos",
-    aside: "seven apps, seven styles",
+    aside: "five products, five styles",
     note: "These are spec videos, made to show my style. The brands didn't sponsor or commission them.",
     pending: "in production",
     items: [
@@ -79,24 +79,10 @@ export const ugc = {
         tone: "olive",
       },
       {
-        id: "raycast",
-        brand: "Raycast",
-        format: "Two-character skit",
-        hook: "Junior dev vs senior dev",
-        tone: "steel",
-      },
-      {
-        id: "emergent",
-        brand: "Emergent",
-        format: "Honest test",
-        hook: "Can AI do my job? I tested it",
-        tone: "flare",
-      },
-      {
-        id: "netlify",
-        brand: "Netlify",
-        format: "Screen recording",
-        hook: "Your project is still on localhost?",
+        id: "kreo",
+        brand: "Kreo",
+        format: "Desk setup",
+        hook: "This keyboard knows my fingers better than I do",
         tone: "manila",
       },
     ] as Demo[],

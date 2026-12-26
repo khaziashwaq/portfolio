@@ -180,8 +180,8 @@ function Demos() {
           </SectionTitle>
           <p className="max-w-[26rem] text-ink-2">{note}</p>
         </div>
-        {/* A row to swipe on phones and tablets, four across from lg. */}
-        <ul className="-mx-5 mt-10 flex snap-x scroll-px-5 gap-4 overflow-x-auto px-5 pb-6 sm:-mx-8 sm:scroll-px-8 sm:gap-5 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-y-10 lg:overflow-visible lg:px-0 lg:pb-0">
+        {/* A row to swipe on phones and tablets, five across from lg. */}
+        <ul className="-mx-5 mt-10 flex snap-x scroll-px-5 gap-4 overflow-x-auto px-5 pb-6 sm:-mx-8 sm:scroll-px-8 sm:gap-5 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:px-0 lg:pb-0">
           {items.map((demo) => (
             <DemoCard key={demo.id} demo={demo} pending={pending} />
           ))}
