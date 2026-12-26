@@ -29,6 +29,14 @@ test.describe("/ugc", () => {
     }
   });
 
+  test("the hero cover plays the intro", async ({ page }) => {
+    await page.goto("/ugc");
+    await page.getByRole("button", { name: "Play the intro video" }).click();
+    const video = page.getByRole("dialog", { name: "intro video" }).locator("video");
+    await expect(video).toHaveAttribute("src", "/ugc/intro.mp4");
+    await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0);
+  });
+
   test("a cover opens its video, which plays, and Escape closes it", async ({ page }) => {
     const requested: string[] = [];
     page.on("request", (r) => r.url().endsWith(".mp4") && requested.push(r.url()));

@@ -40,13 +40,13 @@ export const ugc = {
     email: "Email me",
     demos: "Watch the demos",
     /** The big video: public/ugc/<video>.mp4, with public/ugc/<cover>.jpg over it. */
-    video: "wispr-flow",
+    video: "intro",
     cover: "intro",
-    videoName: "featured Wispr Flow",
+    videoName: "intro",
   },
   demos: {
     title: "Demos",
-    aside: "five apps, five styles",
+    aside: "seven apps, seven styles",
     note: "These are spec videos, made to show my style. The brands didn't sponsor or commission them.",
     pending: "in production",
     items: [
@@ -56,6 +56,27 @@ export const ugc = {
         format: "Talking to camera",
         hook: "I stopped typing my prompts",
         tone: "hazard",
+      },
+      {
+        id: "cap",
+        brand: "Cap",
+        format: "Problem, then fix",
+        hook: "Quick call to discuss the bug? No.",
+        tone: "concrete",
+      },
+      {
+        id: "coderabbit",
+        brand: "CodeRabbit",
+        format: "Product walkthrough",
+        hook: "I let AI roast my code before my senior could",
+        tone: "flare",
+      },
+      {
+        id: "daily-dev",
+        brand: "daily.dev",
+        format: "Day in the life",
+        hook: "How I keep up with tech without trying",
+        tone: "olive",
       },
       {
         id: "raycast",
@@ -70,13 +91,6 @@ export const ugc = {
         format: "Honest test",
         hook: "Can AI do my job? I tested it",
         tone: "flare",
-      },
-      {
-        id: "daily-dev",
-        brand: "daily.dev",
-        format: "Day in the life",
-        hook: "How I keep up with tech without trying",
-        tone: "olive",
       },
       {
         id: "netlify",
